@@ -803,6 +803,63 @@ module minisoc_spi_tb;
 
         end
 
+        // ========================================================
+        // TESTE 15 - NOP com R/W invalido
+        // ========================================================
+
+        $display("");
+        $display("TESTE 15 - NOP com R/W invalido");
+
+        begin : check_nop_rw
+
+            logic [39:0] tx;
+            logic [39:0] rx;
+
+            // 1. Solicita leitura de KEY0.
+            tx = {
+                1'b1,
+                ADDR_KEY0,
+                1'b0,
+                32'b0
+            };
+
+            spi_transfer_40(tx, rx);
+
+            // 2. Envia NOP com R/W=1.
+            // Esse frame nao deve ser aceito como retorno.
+            tx = {
+                1'b1,
+                ADDR_NOP,
+                1'b0,
+                32'b0
+            };
+
+            spi_transfer_40(tx, rx);
+
+            if (rx !== 40'b0)
+                $fatal(1, "FAIL: NOP READ retornou dados");
+
+            // 3. Envia NOP valido, com R/W=0.
+            // A resposta anterior deve continuar pendente.
+            tx = {
+                1'b0,
+                ADDR_NOP,
+                1'b0,
+                32'b0
+            };
+
+            spi_transfer_40(tx, rx);
+
+            if (rx[31:0] !== 32'h11223344)
+                $fatal(1, "FAIL: resposta anterior foi perdida");
+
+            $display("PASS: NOP READ ignorado");
+            $display("PASS: resposta preservada");
+            $display("PASS: NOP WRITE retornou KEY0");
+
+        end
+
+
 	// RESULTADO
         // ========================================================
 

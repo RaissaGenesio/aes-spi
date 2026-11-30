@@ -220,6 +220,7 @@ module minisoc_spi (
     // Frame completo
     // ============================================================
 
+
     always_ff @(posedge spi_sclk_i or negedge rst_n_i) begin
 
         if (!rst_n_i) begin
@@ -401,7 +402,8 @@ module minisoc_spi (
         end
         else if (frame_ready_q &&
                  frame_rwb &&
-                 !frame_rsv) begin
+                 !frame_rsv &&
+                 (frame_addr != ADDR_NOP)) begin
 
             // Guarda o valor solicitado.
             read_response_q <= read_data;
@@ -423,6 +425,7 @@ module minisoc_spi (
 
     logic [31:0] read_response_spi_q;
     logic        read_response_pending_q;
+
 
 
     always_ff @(posedge spi_sclk_i or negedge rst_n_i) begin
@@ -447,7 +450,6 @@ module minisoc_spi (
             read_response_toggle_sync_d_q <=
                 read_response_toggle_sync_q;
 
-
             // Nova resposta atravessou o CDC.
             if (read_response_toggle_sync_q ^
                 read_response_toggle_sync_d_q) begin
@@ -456,9 +458,10 @@ module minisoc_spi (
                 read_response_pending_q <= 1'b1;
             end
 
-            // Final da transacao NOP utilizada para retorno.
+            // Limpa resposta somente apos NOP WRITE valido.
             else if (!spi_cs_n_i &&
                      (bit_count_q == 6'd39) &&
+                     (spi_rx_shift_q[38] == 1'b0) &&
                      (spi_rx_shift_q[37:32] == ADDR_NOP) &&
                      (spi_rx_shift_q[31] == 1'b0)) begin
 
@@ -497,10 +500,10 @@ module minisoc_spi (
             // endereco da segunda transacao e 0x3F.
             if (bit_count_q == 6'd8) begin
 
-                if ((spi_rx_shift_q[6:1] == ADDR_NOP) &&
+                if ((spi_rx_shift_q[7] == 1'b0) &&
+                    (spi_rx_shift_q[6:1] == ADDR_NOP) &&
                     (spi_rx_shift_q[0] == 1'b0) &&
                     read_response_pending_q) begin
-
                     nop_return_q <= 1'b1;
 
                     // Primeiro bit do payload.
