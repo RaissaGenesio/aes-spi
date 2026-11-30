@@ -479,7 +479,151 @@ module minisoc_spi_tb;
 
 
         // ========================================================
-        // RESULTADO
+                // ========================================================
+        // TESTE 8 - Escrita dos registradores restantes
+        // ========================================================
+
+        $display("");
+        $display("TESTE 8 - Escrita dos registradores restantes");
+
+        // KEY1, KEY2 e KEY3
+        spi_write(6'h01, 32'h55667788);
+        spi_write(6'h02, 32'h99AABBCC);
+        spi_write(6'h03, 32'hDDEEFF00);
+
+        if (cfg_key_o !== 128'h112233445566778899AABBCCDDEEFF00)
+            $fatal(1, "FAIL KEY: obtido=%032h", cfg_key_o);
+
+        $display("PASS KEY = %032h", cfg_key_o);
+
+
+        // IV0, IV1, IV2 e IV3
+        spi_write(6'h04, 32'h00112233);
+        spi_write(6'h05, 32'h44556677);
+        spi_write(6'h06, 32'h8899AABB);
+        spi_write(6'h07, 32'hCCDDEEFF);
+
+        if (cfg_iv_o !== 128'h00112233445566778899AABBCCDDEEFF)
+            $fatal(1, "FAIL IV: obtido=%032h", cfg_iv_o);
+
+        $display("PASS IV = %032h", cfg_iv_o);
+
+
+        // COUNTER_HI e COUNTER_LO
+        spi_write(6'h08, 32'h12345678);
+        spi_write(6'h09, 32'h9ABCDEF0);
+
+        if (cfg_counter_o !== 64'h123456789ABCDEF0)
+            $fatal(1, "FAIL COUNTER: obtido=%016h", cfg_counter_o);
+
+        $display("PASS COUNTER = %016h", cfg_counter_o);
+
+
+        // ========================================================
+        // TESTE 9 - Leitura de todos os registradores R/W
+        // ========================================================
+
+        $display("");
+        $display("TESTE 9 - Leitura dos registradores R/W");
+
+        begin : check_rw_registers
+
+            logic [31:0] expected [0:14];
+            integer i;
+
+            expected[0]  = 32'h11223344;
+            expected[1]  = 32'h55667788;
+            expected[2]  = 32'h99AABBCC;
+            expected[3]  = 32'hDDEEFF00;
+
+            expected[4]  = 32'h00112233;
+            expected[5]  = 32'h44556677;
+            expected[6]  = 32'h8899AABB;
+            expected[7]  = 32'hCCDDEEFF;
+
+            expected[8]  = 32'h12345678;
+            expected[9]  = 32'h9ABCDEF0;
+
+            expected[10] = 32'h00000100;
+            expected[11] = 32'h00000006;
+
+            expected[12] = 32'h0000002B;
+
+            expected[14] = 32'h0000000B;
+
+            for (i = 0; i <= 14; i = i + 1) begin
+
+                // VERSION sera verificado separadamente.
+                if (i != 13) begin
+
+                    spi_read(i[5:0], read_value);
+
+                    if (read_value !== expected[i])
+                        $fatal(1,
+                            "FAIL READ ADDR=%02h EXP=%08h GOT=%08h",
+                            i[5:0],
+                            expected[i],
+                            read_value
+                        );
+
+                    $display(
+                        "PASS READ ADDR=%02h DATA=%08h",
+                        i[5:0],
+                        read_value
+                    );
+                end
+            end
+        end
+
+
+        // ========================================================
+        // TESTE 10 - Registradores somente leitura
+        // ========================================================
+
+        $display("");
+        $display("TESTE 10 - Protecao dos registradores R");
+
+        begin : check_read_only
+
+            logic [31:0] version_before;
+
+            // AES_STATUS
+            spi_write(6'h0C, 32'hFFFFFFFF);
+            spi_read(6'h0C, read_value);
+
+            if (read_value !== 32'h0000002B)
+                $fatal(1, "FAIL: AES_STATUS alterado por WRITE");
+
+            $display("PASS AES_STATUS protegido");
+
+
+            // VERSION
+            spi_read(6'h0D, version_before);
+
+            if ($isunknown(version_before))
+                $fatal(1, "FAIL: VERSION indefinido");
+
+            spi_write(6'h0D, ~version_before);
+            spi_read(6'h0D, read_value);
+
+            if (read_value !== version_before)
+                $fatal(1, "FAIL: VERSION alterado por WRITE");
+
+            $display("PASS VERSION protegido");
+
+
+            // SYSTEM_STATUS
+            spi_write(6'h0F, 32'hFFFFFFFF);
+            spi_read(6'h0F, read_value);
+
+            if (read_value !== 32'h00000001)
+                $fatal(1, "FAIL: SYSTEM_STATUS alterado por WRITE");
+
+            $display("PASS SYSTEM_STATUS protegido");
+
+        end
+
+	// RESULTADO
         // ========================================================
 
         $display("");
