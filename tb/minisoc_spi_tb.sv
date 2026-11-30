@@ -30,6 +30,7 @@ module minisoc_spi_tb;
     logic         pll_locked_i;
 
     logic         start_seen;
+    integer start_cycles;
 
     localparam logic [5:0] ADDR_KEY0           = 6'h00;
     localparam logic [5:0] ADDR_NUM_BLOCKS     = 6'h0A;
@@ -92,11 +93,17 @@ module minisoc_spi_tb;
     // Monitor do START
     // ============================================================
 
-    always_ff @(posedge clk_i or negedge rst_n_i) begin
-        if (!rst_n_i)
-            start_seen <= 1'b0;
-        else if (aes_start_o)
-            start_seen <= 1'b1;
+        always_ff @(posedge clk_i or negedge rst_n_i) begin
+
+        if (!rst_n_i) begin
+            start_seen   <= 1'b0;
+            start_cycles <= 0;
+        end
+        else if (aes_start_o) begin
+            start_seen   <= 1'b1;
+            start_cycles <= start_cycles + 1;
+        end
+
     end
 
 
@@ -620,6 +627,179 @@ module minisoc_spi_tb;
                 $fatal(1, "FAIL: SYSTEM_STATUS alterado por WRITE");
 
             $display("PASS SYSTEM_STATUS protegido");
+
+        end
+        // ========================================================
+        // TESTE 11 - Transacao SPI interrompida
+        // ========================================================
+
+        $display("");
+        $display("TESTE 11 - Transacao SPI interrompida");
+
+        begin : check_aborted_frame
+
+            logic [39:0] tx;
+            integer i;
+
+            tx = {
+                1'b0,
+                ADDR_KEY0,
+                1'b0,
+                32'hDEADBEEF
+            };
+
+            spi_sclk_i = 1'b0;
+            spi_cs_n_i = 1'b0;
+
+            #20;
+
+            // Envia somente 39 dos 40 bits.
+            for (i = 39; i >= 1; i = i - 1) begin
+
+                spi_mosi_i = tx[i];
+
+                #10;
+                spi_sclk_i = 1'b1;
+
+                #10;
+                spi_sclk_i = 1'b0;
+
+                #20;
+
+            end
+
+            // Interrompe a transacao antes do ultimo bit.
+            spi_cs_n_i = 1'b1;
+            spi_mosi_i = 1'b0;
+
+            #100;
+
+            if (cfg_key_o[127:96] !== 32'h11223344)
+                $fatal(1, "FAIL: frame incompleto alterou KEY0");
+
+            // Verifica recuperacao apos a interrupcao.
+            spi_write(ADDR_KEY0, 32'hA5A55A5A);
+            spi_read(ADDR_KEY0, read_value);
+
+            if (read_value !== 32'hA5A55A5A)
+                $fatal(1, "FAIL: SPI nao recuperou apos aborto");
+
+            // Restaura o valor original.
+            spi_write(ADDR_KEY0, 32'h11223344);
+
+            $display("PASS: frame incompleto descartado");
+            $display("PASS: SPI recuperado apos aborto");
+
+        end
+
+
+        // ========================================================
+        // TESTE 12 - Frame com RSV invalido
+        // ========================================================
+
+        $display("");
+        $display("TESTE 12 - RSV invalido");
+
+        begin : check_reserved_bit
+
+            logic [39:0] rx;
+
+            spi_transfer_40(
+                {
+                    1'b0,
+                    ADDR_KEY0,
+                    1'b1,
+                    32'hFFFFFFFF
+                },
+                rx
+            );
+
+            spi_read(ADDR_KEY0, read_value);
+
+            if (read_value !== 32'h11223344)
+                $fatal(1, "FAIL: escrita com RSV=1 aceita");
+
+            $display("PASS: escrita com RSV=1 ignorada");
+
+        end
+
+
+        // ========================================================
+        // TESTE 13 - Duracao do pulso START
+        // ========================================================
+
+        $display("");
+        $display("TESTE 13 - Duracao do START");
+
+        begin : check_start_pulse
+
+            integer cycles_before;
+
+            cycles_before = start_cycles;
+
+            // MODE=001, DECRYPT=1, START=0.
+            spi_write(ADDR_AES_CONTROL, 32'h00000006);
+
+            if (start_cycles !== cycles_before)
+                $fatal(1, "FAIL: START acionado com bit 0");
+
+            // MODE=001, DECRYPT=1, START=1.
+            spi_write(ADDR_AES_CONTROL, 32'h00000007);
+
+            if (start_cycles !== (cycles_before + 1))
+                $fatal(1, "FAIL: START nao durou um ciclo");
+
+            if (aes_start_o !== 1'b0)
+                $fatal(1, "FAIL: START permaneceu ativo");
+
+            // Novo comando START.
+            spi_write(ADDR_AES_CONTROL, 32'h00000007);
+
+            if (start_cycles !== (cycles_before + 2))
+                $fatal(1, "FAIL: segundo START incorreto");
+
+            if (aes_start_o !== 1'b0)
+                $fatal(1, "FAIL: segundo START permaneceu ativo");
+
+            $display("PASS: START=0 nao gera comando");
+            $display("PASS: START dura um ciclo de clk_i");
+            $display("PASS: comandos START consecutivos");
+
+        end
+
+
+        // ========================================================
+        // TESTE 14 - NOP sem resposta pendente
+        // ========================================================
+
+        $display("");
+        $display("TESTE 14 - NOP isolado");
+
+        begin : check_isolated_nop
+
+            logic [39:0] rx;
+
+            // Executa uma leitura completa.
+            spi_read(ADDR_KEY0, read_value);
+
+            if (read_value !== 32'h11223344)
+                $fatal(1, "FAIL: leitura anterior ao NOP");
+
+            // Envia outro NOP sem novo READ request.
+            spi_transfer_40(
+                {
+                    1'b0,
+                    ADDR_NOP,
+                    1'b0,
+                    32'b0
+                },
+                rx
+            );
+
+            if (rx !== 40'b0)
+                $fatal(1, "FAIL: NOP retornou resposta antiga");
+
+            $display("PASS: NOP sem resposta pendente");
 
         end
 
