@@ -233,7 +233,7 @@ week1:
 # Limpeza
 # ==============================
 
-clean:
+clean: clean_week5
 	rm -rf simv simv.daidir \
 	       simv_sbox_tb simv_sbox_tb.daidir \
 	       simv_subbytes_tb simv_subbytes_tb.daidir \
@@ -252,3 +252,55 @@ clean:
 	       simv_dp_lint simv_dp_lint.daidir \
 	       simv_keyexp_lint simv_keyexp_lint.daidir \
 	       csrc ucli.key spyglass.out *.log
+
+
+# ==============================
+# RTL - Semana 5
+# ==============================
+
+SPI = rtl/minisoc_spi/minisoc_spi.sv
+PLL = rtl/minisoc_pll/minisoc_pll_mock.sv
+
+# ==============================
+# Testbenches - Semana 5
+# ==============================
+
+SPI_TB     = tb/minisoc_spi_tb.sv
+PLL_TB     = tb/minisoc_pll_mock_tb.sv
+SPI_PLL_TB = tb/minisoc_spi_pll_tb.sv
+
+.PHONY: week5 lint_week5 spi_test pll_test spi_pll_test clean_week5
+
+# ==============================
+# Semana 5
+# ==============================
+
+week5: lint_week5 spi_test pll_test spi_pll_test
+	@echo "=============================================="
+	@echo "PASS: regressao RTL da Semana 5 concluida."
+	@echo "=============================================="
+
+lint_week5:
+	$(VCS) +lint=all $(SPI) -o simv_week5_spi_lint
+	$(VCS) +lint=all $(PLL) -o simv_week5_pll_lint
+
+spi_test:
+	$(VCS) $(SPI) $(SPI_TB) -o simv_spi_tb
+	./simv_spi_tb
+
+pll_test:
+	$(VCS) $(PLL) $(PLL_TB) -o simv_pll_tb
+	./simv_pll_tb
+
+spi_pll_test:
+	$(VCS) $(SPI) $(PLL) $(SPI_PLL_TB) -o simv_spi_pll_tb
+	./simv_spi_pll_tb
+
+clean_week5:
+	rm -rf simv_week5_spi_lint simv_week5_spi_lint.daidir
+	rm -rf simv_week5_pll_lint simv_week5_pll_lint.daidir
+	rm -rf simv_spi_lint simv_spi_lint.daidir
+	rm -rf simv_pll_lint simv_pll_lint.daidir
+	rm -rf simv_spi_tb simv_spi_tb.daidir
+	rm -rf simv_pll_tb simv_pll_tb.daidir
+	rm -rf simv_spi_pll_tb simv_spi_pll_tb.daidir

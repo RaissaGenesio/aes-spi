@@ -1,0 +1,365 @@
+vcs -full64 -sverilog +lint=all rtl/minisoc_spi/minisoc_spi.sv -o simv_week5_spi_lint
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Tue Dec  1 00:26:34 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/minisoc_spi/minisoc_spi.sv'
+Top Level Modules:
+       minisoc_spi
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+1 module and 0 UDP read.
+recompiling module minisoc_spi
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_week5_spi_lint ]; then chmod a-x ../simv_week5_spi_lint; fi
+g++  -o ../simv_week5_spi_lint      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_week5_spi_lint.daidir -Wl,-rpath=./simv_week5_spi_lint.daidir -Wl,-rpath=/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2315060_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -luclinative /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv_week5_spi_lint up to date
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+CPU time: .665 seconds to compile + .553 seconds to elab + .390 seconds to link
+vcs -full64 -sverilog +lint=all rtl/minisoc_pll/minisoc_pll_mock.sv -o simv_week5_pll_lint
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Tue Dec  1 00:26:37 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/minisoc_pll/minisoc_pll_mock.sv'
+Top Level Modules:
+       minisoc_pll_mock
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+1 module and 0 UDP read.
+recompiling module minisoc_pll_mock
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_week5_pll_lint ]; then chmod a-x ../simv_week5_pll_lint; fi
+g++  -o ../simv_week5_pll_lint      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_week5_pll_lint.daidir -Wl,-rpath=./simv_week5_pll_lint.daidir -Wl,-rpath=/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2315564_archive_1.so _prev_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -luclinative /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv_week5_pll_lint up to date
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+CPU time: .642 seconds to compile + .587 seconds to elab + .436 seconds to link
+vcs -full64 -sverilog rtl/minisoc_spi/minisoc_spi.sv tb/minisoc_spi_tb.sv -o simv_spi_tb
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Tue Dec  1 00:26:39 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/minisoc_spi/minisoc_spi.sv'
+Parsing design file 'tb/minisoc_spi_tb.sv'
+Top Level Modules:
+       minisoc_spi_tb
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+1 module and 0 UDP read.
+recompiling module minisoc_spi_tb
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_spi_tb ]; then chmod a-x ../simv_spi_tb; fi
+g++  -o ../simv_spi_tb      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_spi_tb.daidir -Wl,-rpath=./simv_spi_tb.daidir -Wl,-rpath=/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2316077_archive_1.so _prev_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -luclinative /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv_spi_tb up to date
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+CPU time: .728 seconds to compile + .332 seconds to elab + .589 seconds to link
+./simv_spi_tb
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec  1 00:26 2026
+
+TESTE 1 - Escrita KEY0
+PASS KEY0 = 11223344
+
+TESTE 2 - NUM_BLOCKS
+PASS NUM_BLOCKS = 256
+
+TESTE 3 - AES_CONTROL
+PASS AES_CONTROL MODE=001 DECRYPT=1 START detectado
+
+TESTE 4 - SYSTEM_CONTROL
+PASS SYSTEM_CONTROL MEM=1 PLL_EN=1 DIV=10
+
+TESTE 5 - Leitura KEY0
+PASS READ KEY0 = 11223344
+
+TESTE 6 - AES_STATUS
+PASS AES_STATUS = 0000002b
+
+TESTE 7 - SYSTEM_STATUS
+PASS SYSTEM_STATUS = 00000001
+
+TESTE 8 - Escrita dos registradores restantes
+PASS KEY = 112233445566778899aabbccddeeff00
+PASS IV = 00112233445566778899aabbccddeeff
+PASS COUNTER = 123456789abcdef0
+
+TESTE 9 - Leitura dos registradores R/W
+PASS READ ADDR=00 DATA=11223344
+PASS READ ADDR=01 DATA=55667788
+PASS READ ADDR=02 DATA=99aabbcc
+PASS READ ADDR=03 DATA=ddeeff00
+PASS READ ADDR=04 DATA=00112233
+PASS READ ADDR=05 DATA=44556677
+PASS READ ADDR=06 DATA=8899aabb
+PASS READ ADDR=07 DATA=ccddeeff
+PASS READ ADDR=08 DATA=12345678
+PASS READ ADDR=09 DATA=9abcdef0
+PASS READ ADDR=0a DATA=00000100
+PASS READ ADDR=0b DATA=00000006
+PASS READ ADDR=0c DATA=0000002b
+PASS READ ADDR=0e DATA=0000000b
+
+TESTE 10 - Protecao dos registradores R
+PASS AES_STATUS protegido
+PASS VERSION protegido
+PASS SYSTEM_STATUS protegido
+
+TESTE 11 - Transacao SPI interrompida
+PASS: frame incompleto descartado
+PASS: SPI recuperado apos aborto
+
+TESTE 12 - RSV invalido
+PASS: escrita com RSV=1 ignorada
+
+TESTE 13 - Duracao do START
+PASS: START=0 nao gera comando
+PASS: START dura um ciclo de clk_i
+PASS: comandos START consecutivos
+
+TESTE 14 - NOP isolado
+PASS: NOP sem resposta pendente
+
+TESTE 15 - NOP com R/W invalido
+PASS: NOP READ ignorado
+PASS: resposta preservada
+PASS: NOP WRITE retornou KEY0
+
+========================================
+PASS: front-end SPI validado.
+========================================
+
+$finish called from file "tb/minisoc_spi_tb.sv", line 872.
+$finish at simulation time            128990000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 128990000 ps
+CPU Time:      0.420 seconds;       Data structure size:   0.0Mb
+Tue Dec  1 00:26:42 2026
+vcs -full64 -sverilog rtl/minisoc_pll/minisoc_pll_mock.sv tb/minisoc_pll_mock_tb.sv -o simv_pll_tb
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Tue Dec  1 00:26:43 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/minisoc_pll/minisoc_pll_mock.sv'
+Parsing design file 'tb/minisoc_pll_mock_tb.sv'
+Top Level Modules:
+       minisoc_pll_mock_tb
+TimeScale is 1 ps / 1 ps
+Starting vcs inline pass...
+1 module and 0 UDP read.
+recompiling module minisoc_pll_mock_tb
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_pll_tb ]; then chmod a-x ../simv_pll_tb; fi
+g++  -o ../simv_pll_tb      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_pll_tb.daidir -Wl,-rpath=./simv_pll_tb.daidir -Wl,-rpath=/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2316600_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -luclinative /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv_pll_tb up to date
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+CPU time: .681 seconds to compile + .561 seconds to elab + .391 seconds to link
+./simv_pll_tb
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec  1 00:26 2026
+
+TESTE 1 - Reset e PLL desabilitado
+PASS: reset e clock bloqueado
+
+TESTE 2 - Divisor /1 - 2 GHz
+PASS: PLL_LOCKED = 1
+PASS: periodo = 500 ps
+PASS: duty cycle = 50%
+PASS: PLL desabilitado
+
+TESTE 3 - Divisor /2 - 1 GHz
+PASS: PLL_LOCKED = 1
+PASS: periodo = 1000 ps
+PASS: duty cycle = 50%
+PASS: PLL desabilitado
+
+TESTE 4 - Divisor /4 - 500 MHz
+PASS: PLL_LOCKED = 1
+PASS: periodo = 2000 ps
+PASS: duty cycle = 50%
+PASS: PLL desabilitado
+
+TESTE 5 - Divisor /8 - 250 MHz
+PASS: PLL_LOCKED = 1
+PASS: periodo = 4000 ps
+PASS: duty cycle = 50%
+PASS: PLL desabilitado
+
+TESTE 6 - Reconfiguracao do divisor
+PASS: periodo = 4000 ps
+PASS: duty cycle = 50%
+PASS: lock perdido na reconfiguracao
+PASS: novo lock adquirido
+PASS: periodo = 1000 ps
+PASS: duty cycle = 50%
+
+========================================
+PASS: PLL mock validado.
+========================================
+$finish called from file "tb/minisoc_pll_mock_tb.sv", line 275.
+$finish at simulation time               140751
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 140751 ps
+CPU Time:      0.410 seconds;       Data structure size:   0.0Mb
+Tue Dec  1 00:26:45 2026
+vcs -full64 -sverilog rtl/minisoc_spi/minisoc_spi.sv rtl/minisoc_pll/minisoc_pll_mock.sv tb/minisoc_spi_pll_tb.sv -o simv_spi_pll_tb
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Tue Dec  1 00:26:46 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/minisoc_spi/minisoc_spi.sv'
+Parsing design file 'rtl/minisoc_pll/minisoc_pll_mock.sv'
+Parsing design file 'tb/minisoc_spi_pll_tb.sv'
+Top Level Modules:
+       minisoc_spi_pll_tb
+TimeScale is 1 ps / 1 ps
+Starting vcs inline pass...
+1 module and 0 UDP read.
+recompiling module minisoc_spi_pll_tb
+make[1]: Entering directory '/home/raissa.genesio/aes-spi/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_spi_pll_tb ]; then chmod a-x ../simv_spi_pll_tb; fi
+g++  -o ../simv_spi_pll_tb      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_spi_pll_tb.daidir -Wl,-rpath=./simv_spi_pll_tb.daidir -Wl,-rpath=/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2317127_archive_1.so _prev_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -luclinative /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /Tools/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv_spi_pll_tb up to date
+make[1]: Leaving directory '/home/raissa.genesio/aes-spi/csrc'
+CPU time: .712 seconds to compile + .333 seconds to elab + .596 seconds to link
+./simv_spi_pll_tb
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec  1 00:26 2026
+
+TESTE 1 - PLL desabilitado apos reset
+PASS: PLL_LOCKED via SPI = 0
+
+TESTE 2 - SPI configura PLL /1
+PASS: SYSTEM_CONTROL = 00000002
+PASS: PLL_LOCKED via SPI = 1
+PASS: sys_clk periodo = 500 ps
+PASS: PLL_LOCKED via SPI = 0
+PASS: PLL desabilitado via SPI
+
+TESTE 3 - SPI configura PLL /2
+PASS: SYSTEM_CONTROL = 00000006
+PASS: PLL_LOCKED via SPI = 1
+PASS: sys_clk periodo = 1000 ps
+PASS: PLL_LOCKED via SPI = 0
+PASS: PLL desabilitado via SPI
+
+TESTE 4 - SPI configura PLL /4
+PASS: SYSTEM_CONTROL = 0000000a
+PASS: PLL_LOCKED via SPI = 1
+PASS: sys_clk periodo = 2000 ps
+PASS: PLL_LOCKED via SPI = 0
+PASS: PLL desabilitado via SPI
+
+TESTE 5 - SPI configura PLL /8
+PASS: SYSTEM_CONTROL = 0000000e
+PASS: PLL_LOCKED via SPI = 1
+PASS: sys_clk periodo = 4000 ps
+PASS: PLL_LOCKED via SPI = 0
+PASS: PLL desabilitado via SPI
+
+========================================
+PASS: integracao SPI + PLL validada.
+========================================
+$finish called from file "tb/minisoc_spi_pll_tb.sv", line 362.
+$finish at simulation time             56508751
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 56508751 ps
+CPU Time:      0.420 seconds;       Data structure size:   0.0Mb
+Tue Dec  1 00:26:48 2026
+==============================================
+PASS: regressao RTL da Semana 5 concluida.
+==============================================
