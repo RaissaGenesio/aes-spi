@@ -170,7 +170,7 @@ sem falhas nos testes anteriores.
 - Verificacao de operacoes com multiplos blocos.
 - Integracao completa do MiniSoC AES.
 
-## 9. Conclusao
+## 8. Conclusao
 
 A interface SPI e o PLL mock foram implementados
 e verificados funcionalmente, tanto de forma
