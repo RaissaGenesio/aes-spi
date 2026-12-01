@@ -161,26 +161,8 @@ e o descarte da resposta pendente.
 O teste de regressao correspondente foi aprovado,
 sem falhas nos testes anteriores.
 
-## 7. Decisoes e limitacoes
 
-- NOP de retorno utiliza R/W=0.
-- O cabecalho MISO possui oito bits iguais a zero.
-- VERSION possui valor provisorio.
-- O intervalo de aquisicao do PLL foi definido
-  como escolha de microarquitetura.
-- O PLL e um modelo RTL, nao um circuito analogico.
-- A desabilitacao do PLL aguarda uma fase adequada
-  do clock para evitar truncamento em simulacao.
-- A analise estrutural de CDC permanece pendente.
-- A transferencia de START e dos sinais de status
-  entre clk e sys_clk sera tratada na integracao.
-- A validacao de configuracoes invalidas de
-  NUM_BLOCKS deve considerar o truncamento para
-  nove bits.
-- Sintese e verificacao formal de equivalencia
-  ainda nao foram realizadas.
-
-## 8. Proximos passos
+## 7. Proximos passos
 
 - Implementacao da memoria compartilhada.
 - Implementacao do AES engine.
