@@ -8,6 +8,7 @@ module minisoc_aes_top (
     // Configuracoes da operacao.
     input logic         start_i,
     input logic [127:0] cfg_key_i,
+    input logic [127:0] cfg_iv_i,
     input logic [8:0]   cfg_num_blocks_i,
     input logic [2:0]   cfg_mode_i,
     input logic         cfg_decrypt_i,
@@ -27,6 +28,7 @@ module minisoc_aes_top (
 );
 
     localparam logic [2:0] MODE_ECB = 3'b000;
+    localparam logic [2:0] MODE_CBC = 3'b001;
 
     // ========================================================
     // Estados do controlador
@@ -48,6 +50,8 @@ module minisoc_aes_top (
     // ========================================================
 
     logic [127:0] key_q;
+    logic [127:0] chaining_q;
+    logic [2:0]   mode_q;
     logic [8:0]   num_blocks_q;
     logic         decrypt_q;
 
@@ -68,6 +72,7 @@ module minisoc_aes_top (
     logic         dp_busy;
     logic         dp_done;
     logic [127:0] dp_block_out;
+    logic [127:0] dp_block_in;
 
     minisoc_aes_dp u_aes_dp (
 
@@ -75,7 +80,7 @@ module minisoc_aes_top (
         .rst_n_i   (rst_n_i),
         .start_i   (dp_start),
         .decrypt_i (decrypt_q),
-        .block_i   (block_q),
+        .block_i   (dp_block_in),
         .key_i     (key_q),
 
         .block_o   (dp_block_out),
@@ -87,6 +92,12 @@ module minisoc_aes_top (
     assign dp_start = (fsm_q == DP_START) && !dp_busy;
 
     assign busy_o = (fsm_q != IDLE);
+
+    // CBC encrypt: plaintext XOR chaining.
+    // ECB e CBC decrypt: bloco original.
+    assign dp_block_in =
+        ((mode_q == MODE_CBC) && !decrypt_q) ?
+        (block_q ^ chaining_q) : block_q;
 
     // ========================================================
     // Controle da interface de memoria
@@ -145,6 +156,8 @@ module minisoc_aes_top (
             fsm_q         <= IDLE;
 
             key_q         <= 128'b0;
+            chaining_q    <= 128'b0;
+            mode_q        <= MODE_ECB;
             num_blocks_q  <= 9'b0;
             decrypt_q     <= 1'b0;
 
@@ -177,7 +190,8 @@ module minisoc_aes_top (
 
                         if ((cfg_num_blocks_i == 9'd0) ||
                             (cfg_num_blocks_i > 9'd256) ||
-                            (cfg_mode_i != MODE_ECB)) begin
+                            ((cfg_mode_i != MODE_ECB) &&
+                             (cfg_mode_i != MODE_CBC))) begin
 
                             error_o <= 1'b1;
                             done_o  <= 1'b1;
@@ -186,6 +200,8 @@ module minisoc_aes_top (
                         else begin
 
                             key_q        <= cfg_key_i;
+                            chaining_q   <= cfg_iv_i;
+                            mode_q       <= cfg_mode_i;
                             num_blocks_q <= cfg_num_blocks_i;
                             decrypt_q    <= cfg_decrypt_i;
 
@@ -256,7 +272,27 @@ module minisoc_aes_top (
 
                     if (dp_done) begin
 
-                        result_q   <= dp_block_out;
+                        if (mode_q == MODE_CBC) begin
+
+                            if (decrypt_q) begin
+
+                                result_q   <= dp_block_out ^ chaining_q;
+                                chaining_q <= block_q;
+
+                            end
+                            else begin
+
+                                result_q   <= dp_block_out;
+                                chaining_q <= dp_block_out;
+
+                            end
+
+                        end
+                        else begin
+
+                            result_q <= dp_block_out;
+
+                        end
                         word_idx_q <= 2'd0;
 
                         fsm_q <= WRITE_WORD;

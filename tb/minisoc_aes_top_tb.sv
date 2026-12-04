@@ -10,6 +10,7 @@ module minisoc_aes_top_tb;
     // Configuracoes do AES Engine.
     logic start;
     logic [127:0] cfg_key;
+    logic [127:0] cfg_iv;
     logic [8:0] cfg_num_blocks;
     logic [2:0] cfg_mode;
     logic cfg_decrypt;
@@ -67,6 +68,15 @@ module minisoc_aes_top_tb;
         128'hf5d3d58503b9699de785895a96fdbaaf;
 
     // ========================================================
+    localparam logic [127:0] IV_NIST =
+        128'h000102030405060708090a0b0c0d0e0f;
+
+    localparam logic [127:0] CBC_CT0 =
+        128'h7649abac8119b246cee98e9b12e9197d;
+
+    localparam logic [127:0] CBC_CT1 =
+        128'h5086cb9b507219ee95db113a917678b2;
+
     // AES Engine
     // ========================================================
 
@@ -76,6 +86,7 @@ module minisoc_aes_top_tb;
         .rst_n_i          (rst_n),
         .start_i          (start),
         .cfg_key_i        (cfg_key),
+        .cfg_iv_i         (cfg_iv),
         .cfg_num_blocks_i (cfg_num_blocks),
         .cfg_mode_i       (cfg_mode),
         .cfg_decrypt_i    (cfg_decrypt),
@@ -228,7 +239,8 @@ module minisoc_aes_top_tb;
         input logic [8:0] num_blocks,
         input logic decrypt,
         input logic [2:0] mode,
-        input logic expect_error
+        input logic expect_error,
+        input logic [127:0] iv = 128'b0
     );
 
         int initial_writes;
@@ -240,6 +252,7 @@ module minisoc_aes_top_tb;
         @(negedge clk);
 
         cfg_key        = key;
+        cfg_iv         = iv;
         cfg_num_blocks = num_blocks;
         cfg_decrypt    = decrypt;
         cfg_mode       = mode;
@@ -303,6 +316,7 @@ module minisoc_aes_top_tb;
 
         start          = 0;
         cfg_key        = 0;
+        cfg_iv         = 0;
         cfg_num_blocks = 0;
         cfg_mode       = 0;
         cfg_decrypt    = 0;
@@ -408,6 +422,53 @@ module minisoc_aes_top_tb;
 
         $display("========================================");
         $display("PASS: AES Engine ECB validado.");
+
+        $display("TESTE 8 - CBC encrypt um bloco");
+
+        write_block(10'd0, PT0);
+        run_aes(KEY_NIST, 9'd1, 1'b0,
+                3'b001, 1'b0, IV_NIST);
+        check_block(10'd0, CBC_CT0);
+
+        $display("PASS: CBC encrypt um bloco");
+
+        $display("TESTE 9 - CBC decrypt um bloco");
+
+        write_block(10'd0, CBC_CT0);
+        run_aes(KEY_NIST, 9'd1, 1'b1,
+                3'b001, 1'b0, IV_NIST);
+        check_block(10'd0, PT0);
+
+        $display("PASS: CBC decrypt um bloco");
+
+        $display("TESTE 10 - CBC encrypt dois blocos");
+
+        write_block(10'd0, PT0);
+        write_block(10'd4, PT1);
+
+        run_aes(KEY_NIST, 9'd2, 1'b0,
+                3'b001, 1'b0, IV_NIST);
+
+        check_block(10'd0, CBC_CT0);
+        check_block(10'd4, CBC_CT1);
+
+        $display("PASS: CBC encrypt dois blocos");
+
+        $display("TESTE 11 - CBC decrypt dois blocos");
+
+        write_block(10'd0, CBC_CT0);
+        write_block(10'd4, CBC_CT1);
+
+        run_aes(KEY_NIST, 9'd2, 1'b1,
+                3'b001, 1'b0, IV_NIST);
+
+        check_block(10'd0, PT0);
+        check_block(10'd4, PT1);
+
+        $display("PASS: CBC decrypt dois blocos");
+
+        $display("========================================");
+        $display("PASS: AES Engine ECB e CBC validados.");
         $display("========================================");
 
         $finish;
