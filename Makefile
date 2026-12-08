@@ -233,7 +233,7 @@ week1:
 # Limpeza
 # ==============================
 
-clean: clean_week5
+clean: clean_week5 clean_week6
 	rm -rf simv simv.daidir \
 	       simv_sbox_tb simv_sbox_tb.daidir \
 	       simv_subbytes_tb simv_subbytes_tb.daidir \
@@ -304,3 +304,65 @@ clean_week5:
 	rm -rf simv_spi_tb simv_spi_tb.daidir
 	rm -rf simv_pll_tb simv_pll_tb.daidir
 	rm -rf simv_spi_pll_tb simv_spi_pll_tb.daidir
+
+
+# ==============================
+# RTL - Semana 6
+# ==============================
+
+MEMORY = rtl/minisoc_mem/minisoc_memory.sv
+MEM_MUX = rtl/minisoc_mem/minisoc_mem_mux.sv
+AES_TOP = rtl/minisoc_aes/minisoc_aes_top.sv
+
+AES_RTL = $(SBOX) $(SUBBYTES) $(SHIFTROWS) \
+          $(MIXCOLUMNS) $(ADDROUNDKEY) \
+          $(INV_SBOX) $(INVSUBBYTES) \
+          $(INVSHIFTROWS) $(INVMIXCOLUMNS) \
+          $(KEYEXP) $(AES_DP) $(AES_TOP)
+
+MEM_RTL = $(MEMORY) $(MEM_MUX)
+
+# ==============================
+# Testbenches - Semana 6
+# ==============================
+
+MEMORY_TB = tb/minisoc_memory_tb.sv
+AES_TOP_TB = tb/minisoc_aes_top_tb.sv
+
+.PHONY: week6 week6_vectors lint_week6 \
+        memory_test aes_engine_test clean_week6
+
+.NOTPARALLEL: week6
+
+# ==============================
+# Semana 6
+# ==============================
+
+week6: lint_week6 memory_test aes_engine_test
+	@echo "=============================================="
+	@echo "PASS: regressao RTL da Semana 6 concluida."
+	@echo "=============================================="
+
+week6_vectors:
+	python3 scripts/gen_week6_vectors.py
+
+lint_week6:
+	$(VCS) +lint=all $(MEM_RTL) -top minisoc_memory -o simv_week6_mem_lint
+	$(VCS) +lint=all $(MEM_RTL) -top minisoc_mem_mux -o simv_week6_mux_lint
+	$(VCS) +lint=all $(AES_RTL) -top minisoc_aes_top -o simv_week6_aes_lint
+
+memory_test:
+	$(VCS) $(MEM_RTL) $(MEMORY_TB) -top minisoc_memory_tb -o simv_memory
+	./simv_memory
+
+aes_engine_test: week6_vectors
+	$(VCS) $(AES_RTL) $(MEM_RTL) $(AES_TOP_TB) -top minisoc_aes_top_tb -o simv_aes_top
+	./simv_aes_top
+
+clean_week6:
+	rm -rf simv_week6_mem_lint simv_week6_mem_lint.daidir
+	rm -rf simv_week6_mux_lint simv_week6_mux_lint.daidir
+	rm -rf simv_week6_aes_lint simv_week6_aes_lint.daidir
+	rm -rf simv_memory simv_memory.daidir
+	rm -rf simv_aes_top simv_aes_top.daidir
+	rm -rf simv_aes_top_lint simv_aes_top_lint.daidir
