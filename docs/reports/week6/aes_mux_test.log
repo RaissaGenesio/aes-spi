@@ -1,0 +1,38 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec  8 01:32 2026
+TESTE 1 - ECB encrypt FIPS-197
+PASS: encrypt de um bloco
+TESTE 2 - ECB decrypt FIPS-197
+PASS: decrypt de um bloco
+TESTE 3 - ECB encrypt dois blocos
+PASS: encrypt de dois blocos
+TESTE 4 - ECB decrypt dois blocos
+PASS: decrypt de dois blocos
+TESTE 5 - NUM_BLOCKS igual a zero
+PASS: numero de blocos invalido
+TESTE 6 - NUM_BLOCKS acima de 256
+PASS: limite de blocos respeitado
+TESTE 7 - MODE invalido
+PASS: modo invalido e memoria preservada
+========================================
+PASS: AES Engine ECB validado.
+TESTE 8 - CBC encrypt um bloco
+PASS: CBC encrypt um bloco
+TESTE 9 - CBC decrypt um bloco
+PASS: CBC decrypt um bloco
+TESTE 10 - CBC encrypt dois blocos
+PASS: CBC encrypt dois blocos
+TESTE 11 - CBC decrypt dois blocos
+PASS: CBC decrypt dois blocos
+========================================
+PASS: AES Engine ECB e CBC validados.
+========================================
+$finish called from file "tb/minisoc_aes_top_tb.sv", line 497.
+$finish at simulation time               643020
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 643020 ps
+CPU Time:      0.390 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 01:32:29 2026
