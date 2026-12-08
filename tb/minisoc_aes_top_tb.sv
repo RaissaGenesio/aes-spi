@@ -79,6 +79,16 @@ module minisoc_aes_top_tb;
 
     // AES Engine
     // ========================================================
+    logic [63:0] cfg_counter;
+
+    localparam logic [63:0] CTR_COUNTER =
+        64'h00000000ffffffff;
+
+    localparam logic [127:0] CTR_CT0 =
+        128'h272b8ac2592ae1928035b69e0f79948e;
+
+    localparam logic [127:0] CTR_CT1 =
+        128'ha6ebe63f286640fabdaf6a785236bc15;
 
     minisoc_aes_top dut (
 
@@ -87,6 +97,7 @@ module minisoc_aes_top_tb;
         .start_i          (start),
         .cfg_key_i        (cfg_key),
         .cfg_iv_i         (cfg_iv),
+        .cfg_counter_i (cfg_counter),
         .cfg_num_blocks_i (cfg_num_blocks),
         .cfg_mode_i       (cfg_mode),
         .cfg_decrypt_i    (cfg_decrypt),
@@ -263,7 +274,8 @@ module minisoc_aes_top_tb;
         input logic decrypt,
         input logic [2:0] mode,
         input logic expect_error,
-        input logic [127:0] iv = 128'b0
+        input logic [127:0] iv = 128'b0,
+        input logic [63:0] counter = 64'b0
     );
 
         int initial_writes;
@@ -276,6 +288,7 @@ module minisoc_aes_top_tb;
 
         cfg_key        = key;
         cfg_iv         = iv;
+        cfg_counter    = counter;
         cfg_num_blocks = num_blocks;
         cfg_decrypt    = decrypt;
         cfg_mode       = mode;
@@ -340,6 +353,7 @@ module minisoc_aes_top_tb;
         start          = 1'b0;
         cfg_key        = 128'b0;
         cfg_iv         = 128'b0;
+        cfg_counter    = 64'b0;
         cfg_num_blocks = 9'b0;
         cfg_mode       = 3'b0;
         cfg_decrypt    = 1'b0;
@@ -492,6 +506,66 @@ module minisoc_aes_top_tb;
 
         $display("========================================");
         $display("PASS: AES Engine ECB e CBC validados.");
+        $display("========================================");
+
+        // TESTE 12: CTR encrypt - um bloco.
+
+        $display("TESTE 12 - CTR encrypt um bloco");
+
+        write_block(10'd0, PT0);
+
+        run_aes(KEY_NIST, 9'd1, 1'b0,
+                3'b101, 1'b0, IV_NIST, CTR_COUNTER);
+
+        check_block(10'd0, CTR_CT0);
+
+        $display("PASS: CTR encrypt um bloco");
+
+        // TESTE 13: CTR decrypt - um bloco.
+
+        $display("TESTE 13 - CTR decrypt um bloco");
+
+        write_block(10'd0, CTR_CT0);
+
+        run_aes(KEY_NIST, 9'd1, 1'b1,
+                3'b101, 1'b0, IV_NIST, CTR_COUNTER);
+
+        check_block(10'd0, PT0);
+
+        $display("PASS: CTR decrypt um bloco");
+
+        // TESTE 14: CTR encrypt - dois blocos.
+
+        $display("TESTE 14 - CTR encrypt dois blocos");
+
+        write_block(10'd0, PT0);
+        write_block(10'd4, PT1);
+
+        run_aes(KEY_NIST, 9'd2, 1'b0,
+                3'b101, 1'b0, IV_NIST, CTR_COUNTER);
+
+        check_block(10'd0, CTR_CT0);
+        check_block(10'd4, CTR_CT1);
+
+        $display("PASS: CTR encrypt dois blocos");
+
+        // TESTE 15: CTR decrypt - dois blocos.
+
+        $display("TESTE 15 - CTR decrypt dois blocos");
+
+        write_block(10'd0, CTR_CT0);
+        write_block(10'd4, CTR_CT1);
+
+        run_aes(KEY_NIST, 9'd2, 1'b1,
+                3'b101, 1'b0, IV_NIST, CTR_COUNTER);
+
+        check_block(10'd0, PT0);
+        check_block(10'd4, PT1);
+
+        $display("PASS: CTR decrypt dois blocos");
+
+        $display("========================================");
+        $display("PASS: AES Engine ECB, CBC e CTR validados.");
         $display("========================================");
 
         $finish;
