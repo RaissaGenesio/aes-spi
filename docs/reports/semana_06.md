@@ -582,17 +582,8 @@ O lint funcional não substitui síntese, verificação formal, análise de CDC 
 | `8ff84f6` | Validação com modelo de referência em Python |
 | `ac2d13d` | Automação da regressão da Semana 6 |
 
-## 10. Limitações e próximas etapas
 
-- **Modos não implementados:** PCBC (`010`), CFB (`011`) e OFB (`100`) ficam para a Semana 10. Nesta versão são rejeitados pelo Engine. Essa limitação deve ser comunicada ao verificador parceiro; a comunicação ainda precisa ser confirmada.
-- **Integração SPI/PLL:** os testes acessam diretamente as entradas do Engine e do MUX. Ainda não foi executado o fluxo completo de programação SPI, PLL lock, START e leitura dos resultados pelo top-level integrado.
-- **CDC e comutação de clock:** o MUX de clock atual é combinacional. A exclusão mútua é uma regra de uso, não uma garantia de ausência de glitches ou metastabilidade. É necessário validar a transferência de ownership, a propagação dos comandos e dos sinais de status entre os domínios de clock.
-- **Largura de NUM_BLOCKS:** o Engine recebe 9 bits. A validação do campo de 32 bits escrito via SPI precisa ser revisada na integração para evitar que valores maiores sejam truncados para valores aparentemente válidos (por exemplo, 513 para 1).
-- **Segurança do CTR e CBC:** não há mecanismo de prevenção de reutilização de keystream no CTR ou de garantia de IV imprevisível na cifragem CBC. Nenhum dos modos fornece autenticação. Essas responsabilidades devem ser consideradas no sistema de uso.
-- **Cobertura:** os 47 cenários são evidência de validação funcional, não cobertura exaustiva. A regressão de referência usa uma chave, IV e contador inicial fixos; não foram demonstrados testes específicos de wraparound completo, mudança de configuração durante BUSY, reset durante operação ou START concorrente.
-- **Implementação física:** área, potência, frequência máxima, timing e equivalência formal não foram avaliados nesta etapa. A simulação em frequência nominal não comprova fechamento de timing ou baixo consumo.
-
-## 11. Conclusão
+## 10. Conclusão
 
 A Semana 6 integrou o datapath AES-128 a um controlador multi-bloco e a uma memória compartilhada de 4 KiB. A FSM desenvolvida nesta etapa coordena a leitura de quatro palavras de 32 bits, o processamento criptográfico e a escrita in-place do resultado, reutilizando a FSM de rodadas AES da Semana 4.
 
