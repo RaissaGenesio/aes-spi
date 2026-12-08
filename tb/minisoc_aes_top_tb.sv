@@ -268,6 +268,12 @@ module minisoc_aes_top_tb;
     // Executa uma operacao AES
     // ========================================================
 
+    // Vetores do modelo de referencia.
+    logic [127:0] ref_pt  [0:255];
+    logic [127:0] ref_ecb [0:255];
+    logic [127:0] ref_cbc [0:255];
+    logic [127:0] ref_ctr [0:255];
+
     task automatic run_aes(
         input logic [127:0] key,
         input logic [8:0] num_blocks,
@@ -345,6 +351,92 @@ module minisoc_aes_top_tb;
     endtask
 
     // ========================================================
+    // Regressao contra o modelo de referencia.
+    // Verifica configuracoes invalidas e preservacao da memoria.
+    task automatic run_invalid_reference_test(
+        input logic [2:0] mode,
+        input logic [8:0] num_blocks
+    );
+
+        run_aes(KEY_NIST, num_blocks, 1'b0,
+                mode, 1'b1, IV_NIST, CTR_COUNTER);
+
+        for (int i = 0; i < 256; i++) begin
+
+            check_block({i[7:0], 2'b00}, ref_pt[i]);
+
+        end
+
+        $display(
+            "PASS INVALID: mode=%03b blocks=%0d",
+            mode, num_blocks
+        );
+
+    endtask
+
+    task automatic run_reference_test(
+        input logic [2:0] mode,
+        input logic decrypt,
+        input logic [8:0] num_blocks
+    );
+
+        logic [127:0] ciphertext;
+        logic [9:0] base_addr;
+
+        $display(
+            "REF: mode=%03b decrypt=%0d blocks=%0d",
+            mode, decrypt, num_blocks
+        );
+
+        // Carrega os dados de entrada.
+        for (int i = 0; i < int'(num_blocks); i++) begin
+
+            base_addr = {i[7:0], 2'b00};
+
+            case (mode)
+                3'b000: ciphertext = ref_ecb[i];
+                3'b001: ciphertext = ref_cbc[i];
+                3'b101: ciphertext = ref_ctr[i];
+                default: $fatal(1, "Modo invalido na referencia");
+            endcase
+
+            if (decrypt)
+                write_block(base_addr, ciphertext);
+            else
+                write_block(base_addr, ref_pt[i]);
+
+        end
+
+        // Executa o AES Engine.
+        run_aes(KEY_NIST, num_blocks, decrypt,
+                mode, 1'b0, IV_NIST, CTR_COUNTER);
+
+        // Compara todos os resultados.
+        for (int i = 0; i < int'(num_blocks); i++) begin
+
+            base_addr = {i[7:0], 2'b00};
+
+            case (mode)
+                3'b000: ciphertext = ref_ecb[i];
+                3'b001: ciphertext = ref_cbc[i];
+                3'b101: ciphertext = ref_ctr[i];
+                default: $fatal(1, "Modo invalido na referencia");
+            endcase
+
+            if (decrypt)
+                check_block(base_addr, ref_pt[i]);
+            else
+                check_block(base_addr, ciphertext);
+
+        end
+
+        $display(
+            "PASS REF: mode=%03b decrypt=%0d blocks=%0d",
+            mode, decrypt, num_blocks
+        );
+
+    endtask
+
     // Testes dirigidos
     // ========================================================
 
@@ -568,6 +660,70 @@ module minisoc_aes_top_tb;
         $display("PASS: AES Engine ECB, CBC e CTR validados.");
         $display("========================================");
 
+        // Carrega os vetores gerados pelo Python.
+        $readmemh("tb/vectors/week6/plaintext.hex", ref_pt);
+        $readmemh("tb/vectors/week6/ecb.hex", ref_ecb);
+        $readmemh("tb/vectors/week6/cbc.hex", ref_cbc);
+        $readmemh("tb/vectors/week6/ctr.hex", ref_ctr);
+
+        // Verifica se os vetores foram carregados.
+        for (int i = 0; i < 256; i++) begin
+
+            if ($isunknown(ref_pt[i]) ||
+                $isunknown(ref_ecb[i]) ||
+                $isunknown(ref_cbc[i]) ||
+                $isunknown(ref_ctr[i]))
+                $fatal(1, "Vetor incompleto: bloco %0d", i);
+
+        end
+
+        // ECB: encrypt e decrypt.
+        run_reference_test(3'b000, 1'b0, 9'd1);
+        run_reference_test(3'b000, 1'b1, 9'd1);
+
+        run_reference_test(3'b000, 1'b0, 9'd2);
+        run_reference_test(3'b000, 1'b1, 9'd2);
+
+        run_reference_test(3'b000, 1'b0, 9'd256);
+        run_reference_test(3'b000, 1'b1, 9'd256);
+
+        // CBC: encrypt e decrypt.
+        run_reference_test(3'b001, 1'b0, 9'd1);
+        run_reference_test(3'b001, 1'b1, 9'd1);
+
+        run_reference_test(3'b001, 1'b0, 9'd2);
+        run_reference_test(3'b001, 1'b1, 9'd2);
+
+        run_reference_test(3'b001, 1'b0, 9'd256);
+        run_reference_test(3'b001, 1'b1, 9'd256);
+
+        // CTR: encrypt e decrypt.
+        run_reference_test(3'b101, 1'b0, 9'd1);
+        run_reference_test(3'b101, 1'b1, 9'd1);
+
+        run_reference_test(3'b101, 1'b0, 9'd2);
+        run_reference_test(3'b101, 1'b1, 9'd2);
+
+        run_reference_test(3'b101, 1'b0, 9'd256);
+        run_reference_test(3'b101, 1'b1, 9'd256);
+
+        $display("========================================");
+        $display("PASS: 18 testes do modelo de referencia.");
+        $display("PASS: regressao ECB, CBC e CTR concluida.");
+        $display("========================================");
+
+        // Configuracoes invalidas adicionais.
+        run_invalid_reference_test(3'b000, 9'd511);
+        run_invalid_reference_test(3'b010, 9'd1);
+        run_invalid_reference_test(3'b011, 9'd1);
+        run_invalid_reference_test(3'b100, 9'd1);
+        run_invalid_reference_test(3'b110, 9'd1);
+
+        $display("========================================");
+        $display("PASS: configuracoes invalidas adicionais.");
+        $display("PASS: memoria integralmente preservada.");
+        $display("========================================");
+
         $finish;
 
     end
@@ -575,7 +731,7 @@ module minisoc_aes_top_tb;
     // Protecao contra simulacao infinita.
     initial begin
 
-        #100000;
+        #250000;
         $fatal(1, "FAIL: timeout global");
 
     end
