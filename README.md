@@ -4,43 +4,37 @@ Projeto desenvolvido na trilha **RTL Design** da Residência em Microeletrônica
 
 ## Objetivo
 
-Desenvolver um IP digital sintetizável baseado no **MiniSoC AES**, integrando:
+Desenvolver um IP digital sintetizável baseado no **MiniSoC AES**, integrando um AES Engine de 128 bits, uma interface SPI para configuração e monitoramento, memória compartilhada, geração e controle de clock, reset e suporte a técnicas de baixo consumo.
 
-- engine AES-128;
-- interface SPI para configuração, controle e monitoramento;
-- memória compartilhada para entrada e saída dos dados;
-- geração e controle de clock;
-- reset;
-- suporte a técnicas de baixo consumo.
-
-A especificação funcional do projeto segue o **Block Guide MiniSoC AES v1.0.0**.
+A especificação funcional segue o **Block Guide MiniSoC AES v1.0.0**.
 
 ## Arquitetura geral
 
-O sistema é organizado em quatro blocos funcionais principais:
+- **SPI Front-End:** configuração, comandos e leitura de status.
+- **AES Engine:** cifragem e decifragem AES-128, com controle multi-bloco.
+- **Memória compartilhada:** 1024 palavras de 32 bits, totalizando 4 KiB (256 blocos AES).
+- **MUX de memória:** seleção entre as interfaces externa e do AES, implementada fora da memória.
+- **PLL Mock:** modelo comportamental de geração e controle do clock do sistema.
 
-- **SPI Front-End** — configuração, comando e leitura de status;
-- **AES Engine** — processamento de cifragem e decriptação AES-128;
-- **Memória compartilhada** — armazenamento dos blocos de entrada e dos resultados;
-- **PLL Mock** — modelo utilizado para geração e controle do clock do sistema.
-
-A interface `MEMORY DATA` permite o acesso externo à memória quando ela não está sob controle do AES.
+A interface `MEMORY DATA` permite o acesso externo à memória quando esta não está sob controle do AES. Os blocos foram desenvolvidos e verificados em etapas; a integração completa em `minisoc_top.sv` é uma atividade da Semana 7.
 
 ## Estrutura do repositório
+
+Estrutura resumida, destacando os principais arquivos desenvolvidos até a Semana 6:
 
 ```text
 .
 ├── docs/
 │   ├── architecture/
-│   │   ├── aes_datapath.pdf
-│   │   ├── aes_datapath.png
-│   │   ├── aes_fsm.png
-│   │   └── aes_microarchitecture.md
 │   ├── reports/
 │   │   ├── semana_01.md
 │   │   ├── semana_02.md
 │   │   ├── semana_03.md
-│   │   └── semana_04.md
+│   │   ├── semana_04.md
+│   │   ├── semana_05.md
+│   │   ├── semana_06.md
+│   │   └── week6/
+│   │       └── figures/
 │   └── spec/
 ├── formal/
 ├── models/
@@ -56,251 +50,206 @@ A interface `MEMORY DATA` permite o acesso externo à memória quando ela não e
 │   │   ├── minisoc_aes_inv_shift_rows.sv
 │   │   ├── minisoc_aes_inv_mix_columns.sv
 │   │   ├── minisoc_aes_key_exp.sv
-│   │   └── minisoc_aes_dp.sv
+│   │   ├── minisoc_aes_dp.sv
+│   │   └── minisoc_aes_top.sv
 │   ├── minisoc_mem/
+│   │   ├── minisoc_memory.sv
+│   │   └── minisoc_mem_mux.sv
 │   ├── minisoc_pll/
+│   │   └── minisoc_pll_mock.sv
 │   ├── minisoc_spi/
+│   │   └── minisoc_spi.sv
 │   └── minisoc_top.sv
 ├── scripts/
+│   └── gen_week6_vectors.py
 ├── syn/
 ├── tb/
+│   ├── minisoc_memory_tb.sv
+│   ├── minisoc_aes_top_tb.sv
+│   ├── minisoc_spi_tb.sv
+│   ├── minisoc_pll_mock_tb.sv
+│   ├── minisoc_spi_pll_tb.sv
+│   └── vectors/week6/
+│       ├── plaintext.hex
+│       ├── ecb.hex
+│       ├── cbc.hex
+│       └── ctr.hex
 ├── upf/
 ├── Makefile
 └── README.md
 ```
 
-## Organização
+`docs/` reúne especificações, arquitetura, relatórios e evidências de validação. `rtl/` contém os módulos SystemVerilog; `tb/`, os testbenches e vetores; `scripts/` e `Makefile`, a automação. Os diretórios `formal/`, `syn/` e `upf/` destinam-se às etapas de equivalência formal, síntese e intenção de potência, respectivamente.
 
-- `docs/spec/` — especificações do projeto e Block Guide;
-- `docs/architecture/` — documentação da arquitetura, datapath e máquina de estados;
-- `docs/reports/` — relatórios semanais;
-- `rtl/minisoc_aes/` — módulos relacionados ao núcleo AES;
-- `rtl/minisoc_mem/` — diretório destinado ao subsistema de memória;
-- `rtl/minisoc_pll/` — diretório destinado à lógica relacionada ao PLL;
-- `rtl/minisoc_spi/` — diretório destinado ao front-end SPI;
-- `rtl/minisoc_top.sv` — integração dos blocos do sistema;
-- `tb/` — testbenches utilizados na verificação;
-- `formal/` — scripts e relatórios de verificação formal;
-- `syn/` — scripts, constraints e relatórios de síntese;
-- `upf/` — arquivos relacionados à intenção de potência e baixo consumo;
-- `scripts/` — scripts auxiliares e automação;
-- `models/` — modelos comportamentais auxiliares;
-- `Makefile` — automação de lint, compilação e simulação.
-
-# Estado atual
+# Evolução do projeto
 
 ## Semana 1 — Ambiente e estudos
 
-Foram realizados:
+Configuração do repositório e do ambiente Synopsys VCS, estudo do AES e do protocolo SPI e criação de um fluxo inicial de compilação e simulação.
 
-- configuração inicial do repositório;
-- preparação do ambiente com VCS;
-- estudo do AES e do protocolo SPI;
-- criação de um fluxo mínimo de compilação, lint e simulação.
+[Relatório da Semana 1](docs/reports/semana_01.md)
 
 ## Semana 2 — SubBytes e ShiftRows
 
-Foram implementados:
+Implementação dos módulos `minisoc_aes_sbox`, `minisoc_aes_sub_bytes` e `minisoc_aes_shift_rows`. A S-box foi verificada para as 256 entradas possíveis; SubBytes e ShiftRows foram comparados com valores intermediários da FIPS-197.
 
-- `minisoc_aes_sbox`;
-- `minisoc_aes_sub_bytes`;
-- `minisoc_aes_shift_rows`.
-
-A S-box foi verificada para todas as **256 entradas possíveis**.
-
-Os módulos `SubBytes` e `ShiftRows` foram verificados utilizando estados intermediários de referência da FIPS-197.
+[Relatório da Semana 2](docs/reports/semana_02.md)
 
 ## Semana 3 — Microarquitetura e transformações de rodada
 
-Foram implementados:
+Implementação de MixColumns, AddRoundKey e das transformações inversas (InvSBox, InvSubBytes, InvShiftRows e InvMixColumns), verificadas com valores intermediários de referência.
 
-- `minisoc_aes_mix_columns`;
-- `minisoc_aes_add_round_key`;
-- `minisoc_aes_inv_sbox`;
-- `minisoc_aes_inv_sub_bytes`;
-- `minisoc_aes_inv_shift_rows`;
-- `minisoc_aes_inv_mix_columns`.
+Definição da microarquitetura iterativa, com registrador de estado de 128 bits, contador de rodadas, compartilhamento de AddRoundKey e tratamento específico das etapas inicial e final.
 
-Os módulos foram verificados utilizando valores intermediários da FIPS-197 para cifragem e decriptação.
-
-Também foi definida a microarquitetura interna do AES utilizando uma abordagem **iterativa**, com reutilização dos blocos combinacionais ao longo das rodadas.
-
-A arquitetura utiliza:
-
-- registrador de estado de 128 bits;
-- contador de rodadas;
-- caminho de cifragem;
-- caminho de decriptação;
-- compartilhamento do bloco `AddRoundKey`;
-- tratamento específico para a etapa inicial e para a rodada final;
-- máquina de estados com `IDLE`, `INIT`, `ROUND` e `FINAL`.
-
-A FSM determina quando cada etapa é executada, enquanto o datapath executa as transformações correspondentes.
-
-A documentação da microarquitetura está disponível em:
-
-```text
-docs/architecture/aes_microarchitecture.md
-```
-
-Os diagramas do datapath e da máquina de estados também estão disponíveis em `docs/architecture/`.
+[Relatório da Semana 3](docs/reports/semana_03.md) · [Microarquitetura AES](docs/architecture/aes_microarchitecture.md)
 
 ## Semana 4 — Expansão de chave e datapath AES-128
 
-Foram implementados:
+Implementação de `minisoc_aes_key_exp` e `minisoc_aes_dp`. A expansão disponibiliza as 11 round keys a partir da chave original, permitindo seu uso em ordem direta na cifragem e inversa na decifragem.
 
-- `minisoc_aes_key_exp`;
-- `minisoc_aes_dp`.
+O datapath iterativo processa um bloco de 128 bits e utiliza os estados `IDLE`, `INIT`, `ROUND` e `FINAL`. Na cifragem, a etapa inicial realiza AddRoundKey, as nove rodadas intermediárias executam SubBytes, ShiftRows, MixColumns e AddRoundKey, e a rodada final omite MixColumns. Na decifragem são utilizadas as transformações inversas.
 
-### Expansão de chave
-
-O módulo `minisoc_aes_key_exp` recebe uma chave AES-128 e disponibiliza as **11 round keys** necessárias ao algoritmo.
-
-A estratégia adotada foi disponibilizar todas as round keys a partir da chave original.
-
-Essa abordagem simplifica principalmente a decriptação, pois as chaves precisam ser utilizadas em ordem inversa.
-
-A expansão de cada nova round key realiza:
-
-- divisão da chave em quatro words de 32 bits;
-- `RotWord`;
-- `SubWord` utilizando a S-box;
-- aplicação de `Rcon`;
-- geração das novas words por operações XOR encadeadas.
-
-As 11 round keys foram verificadas utilizando valores de referência da FIPS-197.
-
-### Datapath AES-128
-
-O módulo `minisoc_aes_dp` realiza o processamento completo de um bloco de 128 bits.
-
-O datapath suporta:
-
-- cifragem AES-128;
-- decriptação AES-128;
-- seleção das round keys;
-- controle iterativo das rodadas;
-- sinais `start`, `busy` e `done`;
-- reutilização dos blocos combinacionais.
-
-Na cifragem, a operação começa com:
+Exemplo de vetor validado (FIPS-197):
 
 ```text
-input_block XOR key_0
+Key:        000102030405060708090a0b0c0d0e0f
+Plaintext:  00112233445566778899aabbccddeeff
+Ciphertext: 69c4e0d86a7b0430d8cdb78070b4c55a
 ```
 
-O resultado é armazenado no registrador de estado.
-
-Nas rodadas intermediárias, o estado passa por:
+Outro vetor validado:
 
 ```text
-SubBytes
-   ↓
-ShiftRows
-   ↓
-MixColumns
-   ↓
-AddRoundKey
+Key:        2b7e151628aed2a6abf7158809cf4f3c
+Plaintext:  3243f6a8885a308d313198a2e0370734
+Ciphertext: 3925841d02dc09fbdc118597196a0b32
 ```
 
-Na rodada final, `MixColumns` não é executado.
+[Relatório da Semana 4](docs/reports/semana_04.md)
 
-Na decriptação, são utilizadas as transformações inversas e as round keys em ordem inversa.
+## Semana 5 — SPI Front-End e PLL Mock
 
-### Validação
+Implementação de `minisoc_spi` e `minisoc_pll_mock`.
 
-Foram utilizados vetores de referência da FIPS-197 para validar o núcleo completo nos dois sentidos.
+O SPI opera em modo 0, com frames de 40 bits, permitindo acesso ao mapa de registradores, configuração do AES, emissão de comandos e leitura de status. A transferência entre o domínio SPI e o domínio de referência utiliza mecanismos de sincronização baseados em toggle.
 
-Um dos casos utilizados foi:
+O PLL Mock modela o controle de clock, os divisores 1, 2, 4 e 8 e a indicação de lock. Trata-se de um modelo digital, não de um PLL físico caracterizado.
 
-```text
-Key:
-000102030405060708090a0b0c0d0e0f
+Foram realizados testes individuais do SPI e do PLL, além de testes de integração entre ambos. A regressão da Semana 5 totalizou 26 cenários aprovados.
 
-Plaintext:
-00112233445566778899aabbccddeeff
+[Relatório da Semana 5](docs/reports/semana_05.md)
 
-Ciphertext:
-69c4e0d86a7b0430d8cdb78070b4c55a
-```
+## Semana 6 — Memória compartilhada e AES Engine multi-bloco
 
-Outro caso utilizado foi:
+Implementação de `minisoc_memory`, `minisoc_mem_mux` e `minisoc_aes_top`.
 
-```text
-Key:
-2b7e151628aed2a6abf7158809cf4f3c
+### Memória compartilhada
 
-Plaintext:
-3243f6a8885a308d313198a2e0370734
+A memória é síncrona, single-port, com 1024 palavras de 32 bits. Cada bloco AES ocupa quatro endereços consecutivos, começando pela palavra mais significativa. O resultado é escrito nos mesmos endereços dos dados de entrada (processamento in-place).
 
-Ciphertext:
-3925841d02dc09fbdc118597196a0b32
-```
+Após revisão da arquitetura, a seleção de clock, endereço, dados e habilitação de escrita foi retirada da memória e transferida para o módulo `minisoc_mem_mux`. Essa separação distingue armazenamento e seleção de acesso. A segurança da comutação de clock permanece pendente de análise na integração.
 
-Os testes de cifragem e decriptação passaram para os vetores utilizados.
+### Controle do AES Engine
+
+A FSM de `minisoc_aes_top` complementa a FSM interna do datapath da Semana 4:
+
+| Estado | Função |
+|---|---|
+| `IDLE` | Aguardar START, validar e capturar a configuração. |
+| `READ_REQ` | Solicitar leitura síncrona. |
+| `READ_CAPTURE` | Capturar as quatro palavras e montar o bloco. |
+| `DP_START` | Acionar o datapath quando disponível. |
+| `DP_WAIT` | Aguardar o resultado e aplicar a lógica do modo. |
+| `WRITE_WORD` | Escrever quatro palavras, atualizar o progresso e avançar ou concluir. |
+
+O Engine aceita de 1 a 256 blocos e disponibiliza os sinais `BUSY`, `DONE`, `ERROR` e `BLOCKS_DONE`.
+
+### Modos de operação
+
+| Modo | Código | Funcionamento |
+|---|---|---|
+| ECB | `000` | Processamento independente de cada bloco. Simples, mas revela padrões de dados repetidos. |
+| CBC | `001` | Encadeamento por XOR com o IV ou ciphertext anterior. A cifragem depende do bloco anterior. |
+| CTR | `101` | Geração de keystream por AES Encrypt e XOR com os dados, nos dois sentidos. Não exige encadeamento entre dados. |
+
+No CTR deste projeto, a entrada do AES é `IV XOR {64'b0, counter}`. O contador de 64 bits é incrementado por bloco. A reutilização de entradas do AES para geração de keystream sob a mesma chave deve ser evitada; nenhum dos três modos fornece autenticação dos dados. PCBC, CFB e OFB ainda não estão implementados.
+
+### Modelo de referência e validação
+
+O script `scripts/gen_week6_vectors.py` utiliza Python e OpenSSL para gerar 256 blocos determinísticos e seus ciphertexts esperados. Os arquivos `.hex` são carregados pelo testbench com `$readmemh`. Na decifragem, os ciphertexts de referência são escritos na memória e comparados, após processamento, com os plaintexts originais.
+
+| Categoria | Testes aprovados |
+|---|---:|
+| Memória compartilhada | 9/9 |
+| Testes dirigidos de ECB, CBC e CTR | 12/12 |
+| Modelo de referência: 1, 2 e 256 blocos, três modos e duas direções | 18/18 |
+| Configurações inválidas | 8/8 |
+| **Total da Semana 6** | **47/47** |
+
+O lint com VCS não apresentou apontamentos no RTL da Semana 6 nos testes realizados. As ocorrências `NS` nos testbenches correspondem a esperas e atrasos intencionais. A regressão foi automatizada pelo Makefile.
+
+[Relatório da Semana 6 — arquitetura, figuras, códigos e evidências](docs/reports/semana_06.md)
 
 # Execução dos testes
 
-## Semana 2
+## Preparação do ambiente
 
-Execute:
-
-```bash
-make week2
-```
-
-O comando executa os testes dos módulos desenvolvidos até a Semana 2.
-
-## Semana 3
-
-Execute:
+No servidor da Residência, a partir da raiz do repositório:
 
 ```bash
-make week3
+source /Tools/synopsys-scripts/snps.sh
 ```
 
-O comando executa o lint e os testes das transformações diretas e inversas do AES.
+Ferramentas utilizadas: Synopsys VCS X-2025.06-SP2, Python 3, OpenSSL e GNU Make. Python e OpenSSL são necessários para a geração dos vetores da Semana 6.
 
-Uma execução válida termina com:
+## Regressões semanais
+
+| Comando | Função |
+|---|---|
+| `make -j1 week1` | Teste inicial do ambiente. |
+| `make -j1 week2` | S-box, SubBytes e ShiftRows. |
+| `make -j1 week3` | Transformações diretas e inversas. |
+| `make -j1 week4` | Expansão de chave e datapath AES. |
+| `make -j1 week5` | SPI, PLL Mock e integração SPI/PLL. |
+| `make -j1 week6` | Lint, memória, geração de vetores e AES Engine. |
+
+Para reproduzir toda a regressão da Semana 6:
+
+```bash
+make -j1 week6
+```
+
+Ou executar as etapas separadamente:
+
+```bash
+make -j1 lint_week6
+make -j1 memory_test
+make -j1 week6_vectors
+make -j1 aes_engine_test
+```
+
+O alvo `aes_engine_test` já depende de `week6_vectors` e regenera os vetores automaticamente. A execução sequencial evita concorrência entre compilações VCS que compartilham arquivos de trabalho.
+
+Uma execução bem-sucedida da regressão termina com:
 
 ```text
-PASS: regressao RTL da Semana 3 concluida com sucesso.
+PASS: regressao RTL da Semana 6 concluida.
 ```
 
-## Semana 4
-
-Execute:
-
-```bash
-make week4
-```
-
-O comando executa:
-
-1. lint dos módulos utilizados pelo núcleo AES;
-2. teste da expansão de chave AES-128;
-3. teste completo de cifragem AES-128;
-4. teste completo de decriptação AES-128.
-
-Uma execução válida termina com:
-
-```text
-PASS: regressao RTL da Semana 4 concluida.
-```
+O alvo padrão `make` continua associado à Semana 4; para as etapas mais recentes, utilize os alvos explícitos acima.
 
 # Situação do projeto
 
-Até a Semana 4, o núcleo AES-128 está funcional em simulação para cifragem e decriptação de um bloco de 128 bits.
+Ao final da Semana 6, o núcleo AES-128, o Engine multi-bloco, a memória compartilhada, o SPI Front-End e o PLL Mock estão implementados e verificados nos respectivos testbenches. O processamento ECB, CBC e CTR foi validado em simulação para até 256 blocos, com referência independente em software.
 
 ## Concluído
 
-- transformações diretas do AES;
-- transformações inversas;
-- expansão de chave AES-128;
-- datapath iterativo;
-- controle das rodadas;
-- cifragem completa;
-- decriptação completa;
-- testes com vetores da FIPS-197;
-- regressão automatizada pelo Makefile;
-- lint dos módulos implementados.
+- [x] Ambiente, estudos e fluxo de compilação.
+- [x] Transformações diretas e inversas do AES e expansão de chave.
+- [x] Datapath iterativo de cifragem e decifragem.
+- [x] SPI Front-End e PLL Mock.
+- [x] Memória compartilhada e MUX externo.
+- [x] AES Engine multi-bloco, ECB, CBC e CTR.
+- [x] Modelo de referência Python + OpenSSL.
+- [x] 47 testes funcionais aprovados na Semana 6, lint e regressão automatizada.
+
