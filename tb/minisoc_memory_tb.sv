@@ -22,7 +22,14 @@ module minisoc_memory_tb;
     // DUT
     // ========================================================
 
-    minisoc_memory dut (
+    // Interface entre o MUX e a memoria fisica.
+    logic        mem_clk;
+    logic [9:0]  mem_addr;
+    logic [31:0] mem_wdata;
+    logic        mem_wr_en;
+    logic [31:0] mem_rdata;
+
+    minisoc_mem_mux u_mem_mux (
 
         .mem_sel_aes_i (mem_sel_aes_i),
 
@@ -36,7 +43,23 @@ module minisoc_memory_tb;
         .aes_addr_i    (aes_addr_i),
         .aes_wdata_i   (aes_wdata_i),
         .aes_wr_en_i   (aes_wr_en_i),
-        .aes_rdata_o   (aes_rdata_o)
+        .aes_rdata_o   (aes_rdata_o),
+
+        .mem_clk_o     (mem_clk),
+        .mem_addr_o    (mem_addr),
+        .mem_wdata_o   (mem_wdata),
+        .mem_wr_en_o   (mem_wr_en),
+        .mem_rdata_i   (mem_rdata)
+
+    );
+
+    minisoc_memory dut (
+
+        .clk_i         (mem_clk),
+        .addr_i        (mem_addr),
+        .wdata_i       (mem_wdata),
+        .wr_en_i       (mem_wr_en),
+        .rdata_o       (mem_rdata)
 
     );
 

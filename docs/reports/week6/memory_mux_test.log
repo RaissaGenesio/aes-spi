@@ -1,0 +1,33 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec  8 01:26 2026
+TESTE 1 - Escrita e leitura externa
+PASS: acesso externo
+TESTE 2 - Endereco minimo
+PASS: endereco 0
+TESTE 3 - Endereco maximo
+PASS: endereco 1023
+TESTE 4 - Bloco AES de 128 bits
+PASS: bloco AES armazenado
+TESTE 5 - Ownership para AES
+PASS: AES acessou bloco existente
+TESTE 6 - Escrita pelo AES
+PASS: escrita pelo AES
+TESTE 7 - Exclusao mutua
+PASS: escrita externa ignorada
+TESTE 8 - Retorno do ownership
+PASS: dados preservados
+PASS: escrita AES ignorada
+TESTE 9 - Capacidade completa
+PASS: 1024 palavras verificadas
+========================================
+PASS: memoria compartilhada validada.
+========================================
+$finish called from file "tb/minisoc_memory_tb.sv", line 281.
+$finish at simulation time             10343000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 10343000 ps
+CPU Time:      0.370 seconds;       Data structure size:   0.0Mb
+Tue Dec  8 01:26:42 2026

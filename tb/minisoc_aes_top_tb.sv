@@ -2,8 +2,8 @@
 
 module minisoc_aes_top_tb;
 
-    logic clk = 0;
-    logic rst_n = 0;
+    logic clk = 1'b0;
+    logic rst_n = 1'b0;
 
     always #0.25 clk = ~clk;
 
@@ -107,7 +107,14 @@ module minisoc_aes_top_tb;
     // Memoria compartilhada
     // ========================================================
 
-    minisoc_memory u_memory (
+    // Interface entre o MUX e a memoria fisica.
+    logic        mem_clk;
+    logic [9:0]  mem_addr;
+    logic [31:0] mem_wdata;
+    logic        mem_wr_en;
+    logic [31:0] mem_rdata;
+
+    minisoc_mem_mux u_mem_mux (
 
         .mem_sel_aes_i (mem_sel_aes),
 
@@ -121,7 +128,23 @@ module minisoc_aes_top_tb;
         .aes_addr_i    (aes_addr),
         .aes_wdata_i   (aes_wdata),
         .aes_wr_en_i   (aes_wr_en),
-        .aes_rdata_o   (aes_rdata)
+        .aes_rdata_o   (aes_rdata),
+
+        .mem_clk_o     (mem_clk),
+        .mem_addr_o    (mem_addr),
+        .mem_wdata_o   (mem_wdata),
+        .mem_wr_en_o   (mem_wr_en),
+        .mem_rdata_i   (mem_rdata)
+
+    );
+
+    minisoc_memory u_memory (
+
+        .clk_i         (mem_clk),
+        .addr_i        (mem_addr),
+        .wdata_i       (mem_wdata),
+        .wr_en_i       (mem_wr_en),
+        .rdata_o       (mem_rdata)
 
     );
 
@@ -161,14 +184,14 @@ module minisoc_aes_top_tb;
 
         ext_addr   = addr;
         ext_wdata  = data;
-        ext_wr_en  = 1;
+        ext_wr_en  = 1'b1;
 
         #2.5;
-        ext_clk = 1;
+        ext_clk = 1'b1;
 
         #2.5;
-        ext_clk = 0;
-        ext_wr_en = 0;
+        ext_clk = 1'b0;
+        ext_wr_en = 1'b0;
 
     endtask
 
@@ -182,10 +205,10 @@ module minisoc_aes_top_tb;
     );
 
         ext_addr  = addr;
-        ext_wr_en = 0;
+        ext_wr_en = 1'b0;
 
         #2.5;
-        ext_clk = 1;
+        ext_clk = 1'b1;
 
         #2.5;
 
@@ -194,7 +217,7 @@ module minisoc_aes_top_tb;
                 "FAIL: addr=%0d esperado=%h obtido=%h",
                 addr, expected, ext_rdata);
 
-        ext_clk = 0;
+        ext_clk = 1'b0;
 
     endtask
 
@@ -257,10 +280,10 @@ module minisoc_aes_top_tb;
         cfg_decrypt    = decrypt;
         cfg_mode       = mode;
 
-        start = 1;
+        start = 1'b1;
 
         @(negedge clk);
-        start = 0;
+        start = 1'b0;
 
         if (!expect_error && (busy !== 1'b1))
             $fatal(1, "FAIL: BUSY nao ativado");
@@ -314,23 +337,23 @@ module minisoc_aes_top_tb;
 
     initial begin
 
-        start          = 0;
-        cfg_key        = 0;
-        cfg_iv         = 0;
-        cfg_num_blocks = 0;
-        cfg_mode       = 0;
-        cfg_decrypt    = 0;
+        start          = 1'b0;
+        cfg_key        = 128'b0;
+        cfg_iv         = 128'b0;
+        cfg_num_blocks = 9'b0;
+        cfg_mode       = 3'b0;
+        cfg_decrypt    = 1'b0;
 
-        mem_sel_aes = 0;
+        mem_sel_aes = 1'b0;
 
-        ext_clk   = 0;
-        ext_addr  = 0;
+        ext_clk   = 1'b0;
+        ext_addr  = 10'b0;
         ext_wdata = 0;
-        ext_wr_en = 0;
+        ext_wr_en = 1'b0;
 
         #5;
         @(negedge clk);
-        rst_n = 1;
+        rst_n = 1'b1;
 
         // ----------------------------------------------------
         // TESTE 1: Encrypt - um bloco
