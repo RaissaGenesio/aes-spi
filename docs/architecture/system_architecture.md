@@ -51,6 +51,14 @@ CLK, RESET, SPI e MEMORY DATA.
 A organizacao dos modulos auxiliares podera ser revisada
 durante a implementacao.
 
+### Diagrama de integracao
+
+![Arquitetura do MiniSoC AES](minisoc_top.png)
+
+*Figura - Arquitetura planejada de integracao da Semana 7,
+com destaque para os modulos existentes e a logica auxiliar
+ainda a implementar.*
+
 ## 5. Conexoes funcionais
 
 | Origem | Destino | Informacoes |
