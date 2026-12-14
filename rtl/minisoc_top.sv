@@ -93,10 +93,6 @@ module minisoc_top (
     // Controles provisorios da integracao estrutural
     // ========================================================
 
-    // O AES permanece em reset ate a implementacao
-    // do controlador de reset interno.
-    assign sys_rst_n = 1'b0;
-
     // START bloqueado ate a implementacao do CDC.
     assign aes_start_sys = 1'b0;
 
@@ -158,6 +154,20 @@ module minisoc_top (
 
         .sys_clk_o (sys_clk),
         .locked_o  (pll_locked)
+
+    );
+
+
+    // ========================================================
+    // Controlador de reset interno
+    // ========================================================
+
+    minisoc_reset_ctrl u_reset_ctrl (
+
+        .sys_clk_i    (sys_clk),
+        .rst_n_i      (rst_n),
+        .pll_locked_i (pll_locked),
+        .sys_rst_n_o  (sys_rst_n)
 
     );
 

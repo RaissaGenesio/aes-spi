@@ -1,0 +1,37 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec 14 01:45 2026
+
+TESTE 1 - Reset global
+[PASS] AES permanece em reset sem PLL
+
+TESTE 2 - Habilitacao do PLL via SPI
+[PASS] Reset liberado exatamente na 3a borda
+[PASS] PLL adquiriu lock
+[PASS] AES saiu do reset
+
+TESTE 3 - Leitura SYSTEM_STATUS
+[PASS] SYSTEM_STATUS indica PLL_LOCKED
+
+TESTE 4 - Desabilitacao do PLL via SPI
+[PASS] Perda de lock ativou reset
+
+TESTE 5 - Reaquisicao do PLL
+[PASS] Reset liberado exatamente na 3a borda
+[PASS] PLL readquiriu lock
+[PASS] Reset liberado novamente
+
+TESTE 6 - Reset global durante funcionamento
+[PASS] Reset global ativado assincronamente
+
+========================================
+MINISOC TOP RESET: TODOS OS TESTES PASSARAM
+========================================
+$finish called from file "tb/minisoc_top_reset_tb.sv", line 368.
+$finish at simulation time              8309752
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 8309752 ps
+CPU Time:      0.400 seconds;       Data structure size:   0.1Mb
+Mon Dec 14 01:45:49 2026

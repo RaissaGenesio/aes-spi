@@ -1,0 +1,27 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec 11 19:57 2026
+[PASS] T01 - Reset global ativo
+[PASS] T02 - PLL sem lock
+[PASS] T03 - Locked sem bordas de clock
+       Divisor /1 validado
+       Divisor /2 validado
+       Divisor /4 validado
+       Divisor /8 validado
+[PASS] T04 - Liberacao nos quatro divisores
+[PASS] T05 - Perda de lock com clock parado
+[PASS] T06 - Reaquisicao do PLL
+[PASS] T07 - Reset global durante funcionamento
+[PASS] T08 - Perda de lock durante inicializacao
+[PASS] T09 - Locked com reset global ativo
+========================================
+RESET CONTROLLER: 9/9 testes passaram
+========================================
+$finish called from file "tb/minisoc_reset_ctrl_tb.sv", line 284.
+$finish at simulation time                53000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 53000 ps
+CPU Time:      0.350 seconds;       Data structure size:   0.0Mb
+Fri Dec 11 19:57:51 2026
