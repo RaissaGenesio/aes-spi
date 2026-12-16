@@ -28,6 +28,7 @@ module minisoc_spi_tb;
     logic [1:0]   pll_div_sel_o;
 
     logic         pll_locked_i;
+    logic         cdc_ready_i;
 
     logic         start_seen;
     integer start_cycles;
@@ -71,7 +72,8 @@ module minisoc_spi_tb;
         .pll_enable_o        (pll_enable_o),
         .pll_div_sel_o       (pll_div_sel_o),
 
-        .pll_locked_i        (pll_locked_i)
+        .pll_locked_i        (pll_locked_i),
+        .cdc_ready_i         (cdc_ready_i)
     );
 
 
@@ -126,35 +128,35 @@ module minisoc_spi_tb;
             spi_sclk_i = 1'b0;
             spi_cs_n_i = 1'b0;
 
-            #20;
+            #20 begin end
 
             for (i = 39; i >= 0; i = i - 1) begin
 
                 // MOSI fica valido antes da borda de subida.
                 spi_mosi_i = tx_frame[i];
 
-                #10;
+                #10 begin end
 
                 // Borda de subida:
                 // DUT amostra MOSI e mestre amostra MISO.
                 spi_sclk_i = 1'b1;
 
-                #1;
+                #1 begin end
                 rx_frame[i] = spi_miso_o;
 
-                #9;
+                #9 begin end
 
                 // Borda de descida:
                 // DUT atualiza MISO.
                 spi_sclk_i = 1'b0;
 
-                #20;
+                #20 begin end
             end
 
             spi_cs_n_i = 1'b1;
             spi_mosi_i = 1'b0;
 
-            #100;
+            #100 begin end
         end
     endtask
 
@@ -257,12 +259,13 @@ module minisoc_spi_tb;
         aes_blocks_done_i  = 9'd0;
 
         pll_locked_i       = 1'b0;
+        cdc_ready_i         = 1'b1;
 
-        #10;
+        #10 begin end
 
         rst_n_i = 1'b1;
 
-        #20;
+        #20 begin end
 
 
         // ========================================================
@@ -472,10 +475,11 @@ module minisoc_spi_tb;
             read_value
         );
 
-        if (read_value[0] !== 1'b1) begin
+        if (read_value[2:0] !== 3'b011) begin
             $fatal(
                 1,
-                "FAIL PLL_LOCKED"
+                "FAIL SYSTEM_STATUS inicial: esperado=011 obtido=%03b",
+                read_value[2:0]
             );
         end
 
@@ -593,6 +597,7 @@ module minisoc_spi_tb;
         begin : check_read_only
 
             logic [31:0] version_before;
+            logic [31:0] system_status_before;
 
             // AES_STATUS
             spi_write(6'h0C, 32'hFFFFFFFF);
@@ -620,11 +625,17 @@ module minisoc_spi_tb;
 
 
             // SYSTEM_STATUS
+            spi_read(6'h0F, system_status_before);
+
             spi_write(6'h0F, 32'hFFFFFFFF);
             spi_read(6'h0F, read_value);
 
-            if (read_value !== 32'h00000001)
-                $fatal(1, "FAIL: SYSTEM_STATUS alterado por WRITE");
+            if (read_value !== system_status_before)
+                $fatal(1,
+                    "FAIL: SYSTEM_STATUS alterado por WRITE. EXP=%08h GOT=%08h",
+                    system_status_before,
+                    read_value
+                );
 
             $display("PASS SYSTEM_STATUS protegido");
 
@@ -651,20 +662,20 @@ module minisoc_spi_tb;
             spi_sclk_i = 1'b0;
             spi_cs_n_i = 1'b0;
 
-            #20;
+            #20 begin end
 
             // Envia somente 39 dos 40 bits.
             for (i = 39; i >= 1; i = i - 1) begin
 
                 spi_mosi_i = tx[i];
 
-                #10;
+                #10 begin end
                 spi_sclk_i = 1'b1;
 
-                #10;
+                #10 begin end
                 spi_sclk_i = 1'b0;
 
-                #20;
+                #20 begin end
 
             end
 
@@ -672,7 +683,7 @@ module minisoc_spi_tb;
             spi_cs_n_i = 1'b1;
             spi_mosi_i = 1'b0;
 
-            #100;
+            #100 begin end
 
             if (cfg_key_o[127:96] !== 32'h11223344)
                 $fatal(1, "FAIL: frame incompleto alterou KEY0");
@@ -862,6 +873,72 @@ module minisoc_spi_tb;
 
 	// RESULTADO
         // ========================================================
+
+
+        // ========================================================
+        // TESTE 16 - CDC_READY e rejeicao de START
+        // ========================================================
+
+        $display("");
+        $display("TESTE 16 - CDC_READY / START_REJECTED");
+
+        begin : check_cdc_ready
+
+            integer cycles_before;
+
+            // CDC indisponivel: START deve ser rejeitado.
+            cdc_ready_i = 1'b0;
+            cycles_before = start_cycles;
+
+            spi_write(ADDR_AES_CONTROL, 32'h00000007);
+
+            if (start_cycles !== cycles_before)
+                $fatal(1, "FAIL: START aceito com CDC_READY=0");
+
+            spi_read(ADDR_SYSTEM_STATUS, read_value);
+
+            if (read_value[2:0] !== 3'b101)
+                $fatal(1, "FAIL: SYSTEM_STATUS apos rejeicao: esperado=101 obtido=%03b", read_value[2:0]);
+
+            $display("PASS: START rejeitado com CDC_READY=0");
+            $display("PASS: START_REJECTED ativado");
+
+
+            // Limpa somente o indicador de rejeicao.
+            cycles_before = start_cycles;
+
+            spi_write(ADDR_AES_CONTROL, 32'h00000020);
+
+            if (start_cycles !== cycles_before)
+                $fatal(1, "FAIL: limpeza acionou START");
+
+            spi_read(ADDR_SYSTEM_STATUS, read_value);
+
+            if (read_value[2:0] !== 3'b001)
+                $fatal(1, "FAIL: indicador nao foi limpo: esperado=001 obtido=%03b", read_value[2:0]);
+
+            $display("PASS: START_REJECTED limpo sem gerar START");
+
+
+            // CDC disponivel: START deve ser aceito.
+            cdc_ready_i = 1'b1;
+            cycles_before = start_cycles;
+
+            spi_write(ADDR_AES_CONTROL, 32'h00000007);
+
+            if (start_cycles !== (cycles_before + 1))
+                $fatal(1, "FAIL: START nao aceito com CDC_READY=1");
+
+            spi_read(ADDR_SYSTEM_STATUS, read_value);
+
+            if (read_value[2:0] !== 3'b011)
+                $fatal(1, "FAIL: SYSTEM_STATUS apos recuperacao: esperado=011 obtido=%03b", read_value[2:0]);
+
+            $display("PASS: START aceito com CDC_READY=1");
+            $display("PASS: SYSTEM_STATUS validado");
+
+        end
+
 
         $display("");
         $display("========================================");

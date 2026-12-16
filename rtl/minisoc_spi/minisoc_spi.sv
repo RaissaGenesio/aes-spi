@@ -25,7 +25,8 @@ module minisoc_spi (
     output logic         pll_enable_o,
     output logic [1:0]   pll_div_sel_o,
 
-    input  logic         pll_locked_i
+    input  logic         pll_locked_i,
+    input  logic         cdc_ready_i
 );
 
     // ============================================================
@@ -98,6 +99,7 @@ module minisoc_spi (
 
     logic [31:0] read_data;
 
+    logic        start_rejected_q;
     always_comb begin
 
         read_data = 32'b0;
@@ -172,7 +174,9 @@ module minisoc_spi (
 
             ADDR_SYSTEM_STATUS:
                 read_data = {
-                    31'b0,
+                    29'b0,
+                    start_rejected_q,
+                    cdc_ready_i,
                     pll_locked_i
                 };
 
@@ -298,6 +302,7 @@ module minisoc_spi (
             cfg_mode_o       <= 3'b000;
             cfg_decrypt_o    <= 1'b0;
             aes_start_o      <= 1'b0;
+            start_rejected_q <= 1'b0;
 
             mem_sel_aes_o    <= 1'b0;
             pll_enable_o     <= 1'b0;
@@ -353,11 +358,24 @@ module minisoc_spi (
 
                     ADDR_AES_CONTROL: begin
 
-                        cfg_mode_o    <= frame_data[4:2];
-                        cfg_decrypt_o <= frame_data[1];
+                        // Bit 5: limpeza exclusiva do indicador.
+                        if (frame_data[5]) begin
+                            start_rejected_q <= 1'b0;
+                        end
+                        else begin
 
-                        if (frame_data[0]) begin
-                            aes_start_o <= 1'b1;
+                            cfg_mode_o    <= frame_data[4:2];
+                            cfg_decrypt_o <= frame_data[1];
+
+                            // START condicionado a CDC_READY.
+                            if (frame_data[0]) begin
+                                if (cdc_ready_i) begin
+                                    aes_start_o <= 1'b1;
+                                end
+                                else begin
+                                    start_rejected_q <= 1'b1;
+                                end
+                            end
                         end
                     end
 

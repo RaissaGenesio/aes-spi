@@ -233,7 +233,7 @@ week1:
 # Limpeza
 # ==============================
 
-clean: clean_week5 clean_week6
+clean: clean_week5 clean_week6 clean_week7
 	rm -rf simv simv.daidir \
 	       simv_sbox_tb simv_sbox_tb.daidir \
 	       simv_subbytes_tb simv_subbytes_tb.daidir \
@@ -366,3 +366,83 @@ clean_week6:
 	rm -rf simv_memory simv_memory.daidir
 	rm -rf simv_aes_top simv_aes_top.daidir
 	rm -rf simv_aes_top_lint simv_aes_top_lint.daidir
+
+# ==============================
+# RTL - Semana 7
+# ==============================
+
+CDC_CMD = rtl/minisoc_cdc/minisoc_cdc_cmd.sv
+CDC_STATUS = rtl/minisoc_cdc/minisoc_cdc_status.sv
+RESET_CTRL = rtl/minisoc_reset/minisoc_reset_ctrl.sv
+TOP = rtl/minisoc_top.sv
+
+WEEK7_RTL = $(SPI) $(PLL) $(MEMORY) $(MEM_MUX) \
+            $(AES_RTL) $(CDC_CMD) $(CDC_STATUS) \
+            $(RESET_CTRL) $(TOP)
+
+# Testbenches - Semana 7
+
+CDC_CMD_TB = tb/minisoc_cdc_cmd_tb.sv
+CDC_STATUS_TB = tb/minisoc_cdc_status_tb.sv
+RESET_CTRL_TB = tb/minisoc_reset_ctrl_tb.sv
+TOP_RESET_TB = tb/minisoc_top_reset_tb.sv
+
+.PHONY: week7 lint_week7 spi_cdc_test \
+        cdc_cmd_test cdc_status_test \
+        reset_ctrl_test top_reset_test clean_week7
+
+.NOTPARALLEL: week7
+
+# ==============================
+# Regressao Semana 7
+# ==============================
+
+week7: lint_week7 spi_cdc_test spi_pll_test \
+       cdc_cmd_test cdc_status_test \
+       reset_ctrl_test top_reset_test
+	@echo "=============================================="
+	@echo "PASS: Semana 7 concluida com sucesso."
+	@echo "=============================================="
+
+# ==============================
+# Lint
+# ==============================
+
+lint_week7:
+	$(VCS) +lint=all $(SPI) -top minisoc_spi -o simv_week7_spi_lint
+	$(VCS) +lint=all $(CDC_CMD) -top minisoc_cdc_cmd -o simv_week7_cmd_lint
+	$(VCS) +lint=all $(CDC_STATUS) -top minisoc_cdc_status -o simv_week7_status_lint
+	$(VCS) +lint=all $(RESET_CTRL) -top minisoc_reset_ctrl -o simv_week7_reset_lint
+	$(VCS) +lint=all $(WEEK7_RTL) -top minisoc_top -o simv_week7_top_lint
+
+# ==============================
+# Testes
+# ==============================
+
+spi_cdc_test:
+	$(VCS) $(SPI) $(SPI_TB) -top minisoc_spi_tb -o simv_week7_spi_tb
+	./simv_week7_spi_tb
+
+cdc_cmd_test:
+	$(VCS) $(CDC_CMD) $(CDC_CMD_TB) -top minisoc_cdc_cmd_tb -o simv_week7_cdc_cmd_tb
+	./simv_week7_cdc_cmd_tb
+
+cdc_status_test:
+	$(VCS) $(CDC_STATUS) $(CDC_STATUS_TB) -top minisoc_cdc_status_tb -o simv_week7_cdc_status_tb
+	./simv_week7_cdc_status_tb
+
+reset_ctrl_test:
+	$(VCS) $(RESET_CTRL) $(RESET_CTRL_TB) -top minisoc_reset_ctrl_tb -o simv_week7_reset_tb
+	./simv_week7_reset_tb
+
+top_reset_test:
+	$(VCS) $(WEEK7_RTL) $(TOP_RESET_TB) -top minisoc_top_reset_tb -o simv_week7_top_reset
+	./simv_week7_top_reset
+
+# ==============================
+# Limpeza
+# ==============================
+
+clean_week7:
+	rm -rf simv_week7_* simv_week7_*.daidir
+

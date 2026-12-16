@@ -53,7 +53,8 @@ module minisoc_spi_pll_tb;
         .mem_sel_aes_o     (),
         .pll_enable_o      (pll_enable),
         .pll_div_sel_o     (pll_div_sel),
-        .pll_locked_i      (pll_locked)
+        .pll_locked_i      (pll_locked),
+        .cdc_ready_i       (1'b1)
 
     );
 

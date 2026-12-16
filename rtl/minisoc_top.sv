@@ -49,6 +49,15 @@ module minisoc_top (
     logic aes_start_ref;
     logic aes_start_sys;
 
+    logic cdc_ready;
+
+    logic [127:0] cfg_key_sys;
+    logic [127:0] cfg_iv_sys;
+    logic [63:0]  cfg_counter_sys;
+    logic [8:0]   cfg_num_blocks_sys;
+    logic [2:0]   cfg_mode_sys;
+    logic         cfg_decrypt_sys;
+
 
     // ========================================================
     // Status do AES
@@ -58,6 +67,11 @@ module minisoc_top (
     logic       aes_done_sys;
     logic       aes_error_sys;
     logic [8:0] aes_blocks_done_sys;
+
+    logic       aes_busy_spi;
+    logic       aes_done_spi;
+    logic       aes_error_spi;
+    logic [8:0] aes_blocks_done_spi;
 
 
     // ========================================================
@@ -93,9 +107,6 @@ module minisoc_top (
     // Controles provisorios da integracao estrutural
     // ========================================================
 
-    // START bloqueado ate a implementacao do CDC.
-    assign aes_start_sys = 1'b0;
-
     // Memoria mantida sob controle externo ate a
     // implementacao da comutacao segura de ownership.
     assign mem_sel_aes_eff = 1'b0;
@@ -126,16 +137,17 @@ module minisoc_top (
 
         // Conexoes provisorias: substituir pelo CDC
         // de status antes de liberar o AES.
-        .aes_busy_i        (aes_busy_sys),
-        .aes_done_i        (aes_done_sys),
-        .aes_error_i       (aes_error_sys),
-        .aes_blocks_done_i (aes_blocks_done_sys),
+        .aes_busy_i        (aes_busy_spi),
+        .aes_done_i        (aes_done_spi),
+        .aes_error_i       (aes_error_spi),
+        .aes_blocks_done_i (aes_blocks_done_spi),
 
         .mem_sel_aes_o     (mem_sel_aes_req),
         .pll_enable_o      (pll_enable),
         .pll_div_sel_o     (pll_div_sel),
 
-        .pll_locked_i      (pll_locked)
+        .pll_locked_i      (pll_locked),
+        .cdc_ready_i       (cdc_ready)
 
     );
 
@@ -173,6 +185,67 @@ module minisoc_top (
 
 
     // ========================================================
+    // CDC de comando SPI -> AES
+    // ========================================================
+
+    minisoc_cdc_cmd u_cdc_cmd (
+
+        .src_clk_i        (clk),
+        .src_rst_n_i      (rst_n),
+
+        .src_start_i      (aes_start_ref),
+        .src_key_i        (cfg_key_ref),
+        .src_iv_i         (cfg_iv_ref),
+        .src_counter_i    (cfg_counter_ref),
+        .src_num_blocks_i (cfg_num_blocks_ref),
+        .src_mode_i       (cfg_mode_ref),
+        .src_decrypt_i    (cfg_decrypt_ref),
+
+        .dst_clk_i        (sys_clk),
+        .dst_rst_n_i      (sys_rst_n),
+        .dst_busy_i       (aes_busy_sys),
+
+        .dst_start_o      (aes_start_sys),
+        .dst_key_o        (cfg_key_sys),
+        .dst_iv_o         (cfg_iv_sys),
+        .dst_counter_o    (cfg_counter_sys),
+        .dst_num_blocks_o (cfg_num_blocks_sys),
+        .dst_mode_o       (cfg_mode_sys),
+        .dst_decrypt_o    (cfg_decrypt_sys),
+
+        .src_ready_o      (cdc_ready)
+
+    );
+
+
+    // ========================================================
+    // CDC de status AES -> SPI
+    // ========================================================
+
+    minisoc_cdc_status u_cdc_status (
+
+        // Dominio de origem: AES / sys_clk
+        .src_clk_i          (sys_clk),
+        .src_rst_n_i        (sys_rst_n),
+
+        .src_busy_i         (aes_busy_sys),
+        .src_done_i         (aes_done_sys),
+        .src_error_i        (aes_error_sys),
+        .src_blocks_done_i  (aes_blocks_done_sys),
+
+        // Dominio de destino: SPI / clk
+        .dst_clk_i          (clk),
+        .dst_rst_n_i        (rst_n),
+
+        .dst_busy_o         (aes_busy_spi),
+        .dst_done_o         (aes_done_spi),
+        .dst_error_o        (aes_error_spi),
+        .dst_blocks_done_o  (aes_blocks_done_spi)
+
+    );
+
+
+    // ========================================================
     // AES Engine
     // ========================================================
 
@@ -183,14 +256,13 @@ module minisoc_top (
 
         .start_i          (aes_start_sys),
 
-        // Configuracoes provisorias: substituir pela
-        // captura de configuracoes no dominio sys_clk.
-        .cfg_key_i        (cfg_key_ref),
-        .cfg_iv_i         (cfg_iv_ref),
-        .cfg_counter_i    (cfg_counter_ref),
-        .cfg_num_blocks_i (cfg_num_blocks_ref),
-        .cfg_mode_i       (cfg_mode_ref),
-        .cfg_decrypt_i    (cfg_decrypt_ref),
+        // Configuracoes capturadas pelo CDC no dominio sys_clk.
+        .cfg_key_i        (cfg_key_sys),
+        .cfg_iv_i         (cfg_iv_sys),
+        .cfg_counter_i    (cfg_counter_sys),
+        .cfg_num_blocks_i (cfg_num_blocks_sys),
+        .cfg_mode_i       (cfg_mode_sys),
+        .cfg_decrypt_i    (cfg_decrypt_sys),
 
         .busy_o           (aes_busy_sys),
         .done_o           (aes_done_sys),
